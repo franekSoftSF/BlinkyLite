@@ -117,4 +117,4 @@ verified yet. Read it before putting this in front of users.
 Szymon Frankiewicz — [frankiewicz.com.pl](https://frankiewicz.com.pl) ·
 [digitalworkspace.pl](https://digitalworkspace.pl)
 
-Licence: Apache 2.0.
+Licence: [Apache 2.0](LICENSE).
