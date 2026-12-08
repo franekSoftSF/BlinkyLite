@@ -361,7 +361,7 @@ hand them over.
 
 ```bash
 sudo mkdir -p /opt/blinkylite
-sudo tar xzf blinkylite-deploy-0.1.166.tar.gz -C /opt/blinkylite
+sudo tar xzf blinkylite-deploy-0.1.187.tar.gz -C /opt/blinkylite --strip-components=1
 cd /opt/blinkylite
 sudo ./setup.sh
 ```

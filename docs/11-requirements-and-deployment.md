@@ -397,7 +397,7 @@ The deployment itself, with no source code anywhere in it, is the **deployment
 bundle** from a release (`blinkylite-deploy-<version>.tar.gz`) and its script:
 
 ```bash
-sudo tar xzf blinkylite-deploy-0.1.166.tar.gz -C /opt/blinkylite
+sudo tar xzf blinkylite-deploy-0.1.187.tar.gz -C /opt/blinkylite --strip-components=1
 cd /opt/blinkylite && sudo ./setup.sh
 ```
 

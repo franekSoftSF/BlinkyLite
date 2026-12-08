@@ -16,12 +16,13 @@ and run one script. No source code, no build, no .NET to install.
 
 ```bash
 sudo mkdir -p /opt/blinkylite
-sudo tar xzf blinkylite-deploy-0.1.187.tar.gz -C /opt/blinkylite
+sudo tar xzf blinkylite-deploy-0.1.188.tar.gz -C /opt/blinkylite --strip-components=1
 cd /opt/blinkylite && sudo ./setup.sh
 ```
 
-On Windows with Docker Desktop, unpack `blinkylite-deploy-0.1.187.zip` and
-run `pwsh -File .\setup.ps1`.
+On Windows with Docker Desktop, unpack `blinkylite-deploy-0.1.188.zip`,
+enter the one directory it contains, and run `pwsh -File .\setup.ps1` from an
+elevated prompt.
 
 The script checks the host, imports your TLS certificate from a `.pfx`, creates
 every secret with the right owner, asks for the directory, the three AD groups
@@ -69,8 +70,8 @@ The server and the web console are published to the GitHub Container Registry.
 Nothing has to be built:
 
 ```bash
-docker pull ghcr.io/franeksoftsf/blinkylite-server:0.1.187
-docker pull ghcr.io/franeksoftsf/blinkylite-web:0.1.187
+docker pull ghcr.io/franeksoftsf/blinkylite-server:0.1.188
+docker pull ghcr.io/franeksoftsf/blinkylite-web:0.1.188
 ```
 
 The version number is shared by both images. A running server reports its own
