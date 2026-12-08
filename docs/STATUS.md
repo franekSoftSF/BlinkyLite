@@ -1,6 +1,6 @@
 # Project status — BlinkyLite
 
-**Last updated:** 2026-11-25
+**Last updated:** 2026-12-08
 **Phase:** 2 — Issuance
 **In short:** certificates issued from WPF sign users in to Windows, including
 through the built-in PIV driver with no Yubico minidriver (0026). The server
@@ -572,7 +572,7 @@ Closed on 2026-09-19, the owner's decisions:
 
 | What | Why it is unverified | When |
 |---|---|---|
-| 0059: `setup.sh`, and every answer about AD and the CA | `setup.ps1` has now been run end to end from the published bundle on Docker Desktop — it pulled `0.1.181` from ghcr, applied 17 migrations and `/health` answered through nginx — and the two defects that run found are fixed. But that was a developer machine, not a fresh host, and **every AD and CA answer was invented**: no LDAPS bind, no real group SID and no issuance has ever been exercised from a bundle. **`setup.sh` has never been run at all**, so the Linux path — `chown 999:1654`, the owners of the secrets, `--unattended` on a real server — is still only read. Nor has any published MSIX been installed from the release on a station: the signature is verified, the installation is not. | a real server in the lab, or a deployment by one of the engineers the repository was sent to |
+| 0059: `setup.sh`, and every answer about AD and the CA | `setup.ps1` now takes the **published** bundle from a fresh unzip to a `/health` that answers, through nginx over HTTPS — so a server can be deployed with no access to the code. But that host was a developer machine, not a fresh server, and **every AD and CA answer was invented**: no LDAPS bind, no real group SID and no issuance has ever been exercised from a bundle. **`setup.sh` has never been run at all.** Nor has any published MSIX been installed on a station: the signature is verified, the installation is not. | a real server in the lab, or a deployment by one of the engineers the repository was sent to |
 | 0029: choosing a factor and withdrawing MFA | checked by tests (764 unit, 206 database), but **no operator has yet been through a first sign-in with the choice**, nobody has had their factor withdrawn, and `--withdraw-second-factor` has only been run on the server against an account that does not exist | a new account picks a key and gets into the console; an Admin withdraws somebody's factor and sees the number of withdrawn keys in the audit trail |
 | 0024: a card issued with no MK copy behind the PIN | the switch, the migration and the self-check are covered by tests (719 unit, 183 database) and the build; **no card has been issued that way**, so it is unknown whether it signs anybody in to Windows and whether adding a second certificate asks for the management key | the next issuance on `WS-01` from a profile with the switch off |
 | 0001: the `win-arm64` client actually run | the binary has a correct ARM64 header, but it has not started on an ARM64 machine | 0053 |
