@@ -40,7 +40,7 @@
     ]
   },
   "status": {
-    "updated": "2026-12-08",
+    "updated": "2026-12-09",
     "phase": 2,
     "phaseTitle": "Wydanie",
     "state": "open",
@@ -1106,6 +1106,15 @@
       "owner": "cloud-ai",
       "proof": "2026-10-15: docs/13-recycle.md - instrukcja operatora (Helpdesk: wyczysc token; SecurityOfficer/Admin: wykonaj uniewaznienia; zgloszenie bez czyszczenia; stany; czego nie ma). RBAC i endpointy w 04, model w 03, funkcje i bledy BL010-BL012 w 07, eksport recycle_operations i revocation_requests w 10, wymaganie praw na CA w 11, okna w 02, D-44 w 01 i STATUS.",
       "gap": "Instrukcja nie przeszla przez operatora w labie."
+    },
+    {
+      "id": "0095",
+      "phase": 5,
+      "title": "Paczki stacji pobierane z wydania do downloads/",
+      "state": "done-unverified",
+      "owner": "cloud-ai",
+      "proof": "2026-12-09: deploy/fetch-downloads.sh uruchomiony w czystym kontenerze ubuntu:24.04 przeciw prawdziwemu wydaniu 0.1.188 - pobral obie paczki stacji, sprawdzil je przez sha256sum -c wedlug SHA256SUMS.txt z wydania i zapisal poprawny index.json (wersja wyjeta z nazwy paczki wdrozeniowej, rozmiary i sumy zgodne). Strona Narzedzia rozroznia teraz zip od MSIX-a: bez slowa o podpisie, z aplikacja do odblokowania na liscie zawartosci i z instrukcja Expand-Archive plus wpis rejestru z adresem wzietym z adresu samej konsoli. Teksty w czterech jezykach, web buduje sie bez ostrzezen.",
+      "gap": "Strony nikt nie widzial w przegladarce - obraz web nie zostal przebudowany ani wydany, wiec na serwerze w labie dziala nadal stara wersja strony. Zadna stacja nie zostala uruchomiona z tak pobranej paczki. Skrypt nie byl uruchomiony na prawdziwym serwerze, tylko w kontenerze."
     }
   ],
   "notVerified": [

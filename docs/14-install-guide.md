@@ -407,9 +407,14 @@ Every prompt reads an environment variable of the same name, so a second
 deployment is a file of variables and one command:
 
 ```bash
-set -a; . ./answers.env; set +a
-sudo -E ./setup.sh --unattended
+sudo ./setup.sh --unattended
 ```
+
+`setup.sh` reads `./answers.env` when it is next to the script - do not source
+it into your own shell first, because the file holds the service account
+password and is not readable by an unprivileged user. A variable already in the
+environment wins over the file; `--answers <file>` points somewhere else and
+`--no-answers` ignores the file entirely.
 
 `--no-start` prepares everything and starts nothing, for a change window.
 

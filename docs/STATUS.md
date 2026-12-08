@@ -1,6 +1,6 @@
 # Project status — BlinkyLite
 
-**Last updated:** 2026-12-08
+**Last updated:** 2026-12-09
 **Phase:** 2 — Issuance
 **In short:** certificates issued from WPF sign users in to Windows, including
 through the built-in PIV driver with no Yubico minidriver (0026). The server
@@ -440,6 +440,7 @@ the PowerShell module that an issuance has gone through.
 | 0057 | 3 | PIN unblock over the phone | `partly-done` |
 | 0058 | 3 | Withdrawing a key from use | `done-unverified` |
 | 0059 | 5 | Public repository in English, with packages and a deployment bundle | `done-unverified` |
+| 0095 | 5 | Station packages fetched from the release into `downloads/` | `done-unverified` |
 | 0053 | 5 | End-to-end test | `open` |
 | 0054 | 5 | Export to Blinky | `open` |
 | 0060 | 6 | Expiry notice through a Teams bot (after 1.0) | `open` |
@@ -572,7 +573,7 @@ Closed on 2026-09-19, the owner's decisions:
 
 | What | Why it is unverified | When |
 |---|---|---|
-| 0059: real AD and a real CA from a bundle, and `setup.sh` on a glibc server | both scripts now take the **published** bundle to a `/health` that answers — `setup.ps1` on Docker Desktop, `setup.sh` in a throwaway container, where the Linux ownership model (`999:1654` 640 for the database passwords, `1654:1654` 600 for the rest) was confirmed for the first time. What is still untested: **every AD and CA answer was invented**, so no LDAPS bind, no real group SID and no issuance has ever run from a bundle; `deploy/prepare-ad.ps1` (the script that creates the groups and the service account and writes `answers.env`) has never run against a real domain, so no `New-ADGroup`, no CA discovery and no CA certificate export has been executed, only its parse and its shell quoting; the container was BusyBox, so the clock and port checks never executed; and no published MSIX has been installed on a station. | a real server in the lab, or a deployment by one of the engineers the repository was sent to |
+| 0059: a real deployment, from the published bundle | on 2026-12-08 the bundle from release 0.1.188 took a clean Ubuntu host to a console somebody signed in to, against a **real** domain and a **real** CA: `prepare-ad.ps1` ran on a domain controller (three groups, the service account, the CA configuration string, the published template names, the CA certificates), `setup.sh` imported a PFX from the organisation's CA, bound over LDAPS, and the migrations and `/health` came up. It cost five defects, every one of them invisible until a real CA was involved: the documented unpack command (`--strip-components`), the CA certificates read from one container instead of two, `answers.env` sourced by a shell that cannot read it, a green plus printed over a 502, and nginx verifying the server against a file the script strips the root out of. What is still untested: **no card has been issued from a bundle deployment**, no MSIX has been installed on a station, and none of the five fixes is in a release yet. | a release carrying the fixes, then a run by somebody who has not seen this conversation |
 | 0029: choosing a factor and withdrawing MFA | checked by tests (764 unit, 206 database), but **no operator has yet been through a first sign-in with the choice**, nobody has had their factor withdrawn, and `--withdraw-second-factor` has only been run on the server against an account that does not exist | a new account picks a key and gets into the console; an Admin withdraws somebody's factor and sees the number of withdrawn keys in the audit trail |
 | 0024: a card issued with no MK copy behind the PIN | the switch, the migration and the self-check are covered by tests (719 unit, 183 database) and the build; **no card has been issued that way**, so it is unknown whether it signs anybody in to Windows and whether adding a second certificate asks for the management key | the next issuance on `WS-01` from a profile with the switch off |
 | 0001: the `win-arm64` client actually run | the binary has a correct ARM64 header, but it has not started on an ARM64 machine | 0053 |
