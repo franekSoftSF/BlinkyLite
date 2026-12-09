@@ -673,6 +673,26 @@ sudo ./upgrade.sh --version 0.1.191  # or a named one
 sudo ./upgrade.sh --check            # says what it would do, changes nothing
 ```
 
+A server installed from a bundle older than `upgrade.sh` does not have the
+script yet, so the first time it has to be fetched. Download it as yourself,
+into a directory you can write to, and put it in place with `sudo`:
+`/opt/blinkylite` belongs to root, and `curl -O` straight into it answers
+`curl: (23) Failure writing output to destination`, which says nothing about
+permissions.
+
+```bash
+cd ~
+curl -fsSLO https://github.com/franekSoftSF/BlinkyLite/releases/download/v0.1.191/blinkylite-deploy-0.1.191.tar.gz
+curl -fsSLO https://github.com/franekSoftSF/BlinkyLite/releases/download/v0.1.191/SHA256SUMS.txt
+grep deploy-0.1.191.tar.gz SHA256SUMS.txt | sha256sum -c -
+tar xzf blinkylite-deploy-0.1.191.tar.gz
+sudo install -m 755 blinkylite-deploy-0.1.191/upgrade.sh                     blinkylite-deploy-0.1.191/setup.sh                     blinkylite-deploy-0.1.191/fetch-downloads.sh /opt/blinkylite/
+```
+
+Check the checksum before you unpack, not after: a truncated download that
+still unpacks is the one that costs an afternoon. From the next release on,
+`upgrade.sh` is already there and this step is gone.
+
 It does the three things that are easy to skip at the wrong moment:
 
 - **A dump first**, into `backups/`, before anything is pulled. Migrations are

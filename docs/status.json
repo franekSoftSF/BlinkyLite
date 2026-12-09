@@ -1119,8 +1119,8 @@
       "title": "Paczki stacji pobierane z wydania do downloads/",
       "state": "done-unverified",
       "owner": "cloud-ai",
-      "proof": "2026-12-09: deploy/fetch-downloads.sh uruchomiony w czystym kontenerze ubuntu:24.04 przeciw prawdziwemu wydaniu 0.1.188 - pobral obie paczki stacji, sprawdzil je przez sha256sum -c wedlug SHA256SUMS.txt z wydania i zapisal poprawny index.json (wersja wyjeta z nazwy paczki wdrozeniowej, rozmiary i sumy zgodne). Strona Narzedzia rozroznia teraz zip od MSIX-a: bez slowa o podpisie, z aplikacja do odblokowania na liscie zawartosci i z instrukcja Expand-Archive plus wpis rejestru z adresem wzietym z adresu samej konsoli. Teksty w czterech jezykach, web buduje sie bez ostrzezen. Wydane w 0.1.189: paczka pobrana z wydania i sprawdzona suma, fetch-downloads.sh przyszedl z bitem wykonywalnosci i dziala z miejsca, a opublikowany obraz web z ghcr wstaje w obu ukladach certyfikatow i buduje kotwice (z certs/upstream-ca.crt oraz, przy starej instalacji samopodpisanej, z samego certyfikatu serwera).",
-      "gap": "Strony z zipami nikt nie widzial w przegladarce. Zadna stacja nie zostala uruchomiona z paczki pobranej przez ten skrypt. Skrypt nie byl uruchomiony na prawdziwym serwerze, tylko w kontenerze ubuntu:24.04."
+      "proof": "2026-12-09: deploy/fetch-downloads.sh uruchomiony w czystym kontenerze ubuntu:24.04 przeciw prawdziwemu wydaniu 0.1.188 - pobral obie paczki stacji, sprawdzil je przez sha256sum -c wedlug SHA256SUMS.txt z wydania i zapisal poprawny index.json (wersja wyjeta z nazwy paczki wdrozeniowej, rozmiary i sumy zgodne). Strona Narzedzia rozroznia teraz zip od MSIX-a: bez slowa o podpisie, z aplikacja do odblokowania na liscie zawartosci i z instrukcja Expand-Archive plus wpis rejestru z adresem wzietym z adresu samej konsoli. Teksty w czterech jezykach, web buduje sie bez ostrzezen. Wydane w 0.1.189: paczka pobrana z wydania i sprawdzona suma, fetch-downloads.sh przyszedl z bitem wykonywalnosci i dziala z miejsca, a opublikowany obraz web z ghcr wstaje w obu ukladach certyfikatow i buduje kotwice (z certs/upstream-ca.crt oraz, przy starej instalacji samopodpisanej, z samego certyfikatu serwera). 2026-12-09, wieczorem: uruchomiony takze na PRAWDZIWYM serwerze (preprod, po aktualizacji do 0.1.191), przez wlasciciela, nie autora - pobral oba zipy z wydania 0.1.191, oba przeszly sha256sum -c wedlug SHA256SUMS.txt tego wydania, zapisal downloads/index.json i wypisal adres strony Narzedzi oraz wpis rejestru dla stacji. Wczesniej na tym samym serwerze odmowil pracy, bo w downloads/ lezaly podpisane MSIX-y - czyli galaz, ktora ma chronic strone przed napisem o podpisie, ktorego skrypt nie potrafi opisac, zadziala w polu.",
+      "gap": "Strony z zipami nikt nie widzial w przegladarce (wymaga zalogowania). Zadna stacja nie zostala uruchomiona z paczki pobranej przez ten skrypt - a to jest polowa definicji ukonczenia, wiec stan zostaje done-unverified."
     },
     {
       "id": "0096",
@@ -1153,10 +1153,28 @@
       "id": "0099",
       "phase": 5,
       "title": "Upgrading without losing the database",
-      "state": "done-unverified",
+      "state": "done",
       "owner": "cloud-ai",
-      "proof": "deploy/upgrade.sh sprawdzony na prawdziwym stacku w Dockerze. 0.1.189 -> 0.1.190: zrzut bazy przed pobraniem obrazow, odczyt stanu migracji, /health odpowiada nowa wersja. Nieistniejaca wersja zatrzymuje skrypt z .env bajt w bajt tym samym. .env bez COMPOSE_FILE zatrzymuje z linia do dopisania, bo goly 'docker compose' zaczalby BUDOWAC obrazy, ktorych paczka nie ma w zrodlach. Celowe zejscie na 0.1.187 (serwer wstaje, baza przyjeta, nginx oddaje 502) jest zgloszone jako nieudana aktualizacja, a wypisana instrukcja powrotu zadzialala doslownie. Obie galezie wykrywania migracji na prawdziwym przebiegu: 'database is up to date' przy 0.1.189 -> 0.1.190 i 'applied 17 migration(s)' na bazie bez schematu, gdzie ostrzezenie o powrocie zmienia sie na 'trzeba odtworzyc zrzut'.",
-      "gap": "Nie dotknelo serwera w labie. Nie sprawdzone: zachowanie na hoscie bez curla (galaz istnieje i mowi, czego nie sprawdzila) oraz awaria pg_dump w trakcie. Skrypt nie wchodzi do zadnego wydanego jeszcze pakietu - 0.1.190 wyszlo bez niego, wiec dziala az od nastepnego wydania."
+      "proof": "Skrypt z WYDANEJ paczki 0.1.191 (suma kontrolna sprawdzona, bit wykonywalny w archiwum, plik bajt w bajt ten sam co w repo) zaktualizowal prawdziwy stack 0.1.190 -> 0.1.191, sam rozwiazujac 'latest': zrzut bazy przed pobraniem obrazow, odczyt stanu migracji, /health odpowiada nowa wersja. Wczesniej na tym samym stacku: 0.1.189 -> 0.1.190; nieistniejaca wersja zatrzymuje skrypt z .env bajt w bajt tym samym; .env bez COMPOSE_FILE zatrzymuje z linia do dopisania, bo goly 'docker compose' zaczalby BUDOWAC obrazy, ktorych paczka nie ma w zrodlach; celowe zejscie na 0.1.187 (serwer wstaje, baza przyjeta, nginx oddaje 502) jest zgloszone jako nieudana aktualizacja, a wypisana instrukcja powrotu zadzialala doslownie. Obie galezie wykrywania migracji na prawdziwym przebiegu: 'database is up to date' oraz 'applied 17 migration(s)' na bazie bez schematu, gdzie ostrzezenie o powrocie zmienia sie na 'trzeba odtworzyc zrzut'. Uruchomiony takze na prawdziwym serwerze w labie (Ubuntu, Docker Compose 2.40, konsola za nginxem na 443, obrazy z ghcr): 0.1.183 -> 0.1.191 jedna komenda, zrzut bazy do backups/ przed pobraniem, 'database is up to date', /health 0.1.191 z zewnatrz pod prawdziwa nazwa, konsola renderuje strone logowania, a obraz web wzial zaufanie ze sciezki wlasciwej ('upstream anchor from /certs/upstream-ca.crt'), nie z galezi zapasowej. Skrypt sam zauwazyl, ze paczki stacji na stronie Narzedzi sa z innej wersji. I - dowod, ktory liczy sie najbardziej wedlug zasady tego repozytorium - przeprowadzony przez kogos, kto go nie pisal, na serwerze, do ktorego autor nie ma dostepu: 0.1.188 -> 0.1.191 ze skryptu wyjetego z wydanej paczki, zrzut 180 KB przed pobraniem, 'database is up to date', /health 0.1.191, i wlasny komunikat skryptu o tym, ze paczki stacji na stronie Narzedzi sa jeszcze z 0.1.188. Przy okazji .env przestal byc przypiety do slowa 'latest' i dostal numer.",
+      "gap": "Nie sprawdzone dwie galezie: host bez curla (istnieje i mowi, czego nie sprawdzila) oraz awaria pg_dump w trakcie. Aktualizacja z prawdziwa migracja tez nie - od 0.1.170 zadne wydanie nie nioslo nowej migracji, wiec galaz 'applied N migration(s)' sprawdzona na bazie bez schematu."
+    },
+    {
+      "id": "0100",
+      "phase": 5,
+      "title": "A registry that does not answer is not a registry that said no",
+      "state": "done",
+      "owner": "cloud-ai",
+      "proof": "Trzy galezie uruchomione przy prawdziwym rejestrze: obraz, ktory istnieje (przechodzi), tag, ktorego nie ma (zatrzymuje, z odnosnikiem do wydan), i rejestr, ktorego nie da sie rozwiazac (ostrzega, cytuje linie resolvera i idzie dalej). Blad znaleziony w polu: skrypt zatrzymal aktualizacje na drugim serwerze, a to samo 'docker manifest inspect' recznie zwrocilo manifest.",
+      "gap": ""
+    },
+    {
+      "id": "0101",
+      "phase": 5,
+      "title": "The unblock tool on a server that has only station zips",
+      "state": "done",
+      "owner": "cloud-ai",
+      "proof": "Konsola uruchomiona przeciw indeksowi, w ktorym sa same station-zip i ani jednego MSIX-a: blok wraca na strone logowania z tytulem 'BlinkyLite Unlock, w paczce stacji', wersja i rozmiarem zipa, linia 'Rozpakuj ja i uruchom BlinkyLite.Unlock.exe', przyciskiem pobrania x64 i odnosnikiem do ARM64 - sprawdzone po polsku i po angielsku. Zawartosc zipa z wydania 0.1.191 potwierdzona: BlinkyLite.Unlock.exe jest w srodku.",
+      "gap": "Nikt nie uruchomil Unlocka wypakowanego z tego zipa na stacji - to jest luka wspolna z 0095."
     }
   ],
   "notVerified": [
