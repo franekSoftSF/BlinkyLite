@@ -169,6 +169,87 @@ reasoning: [04 — Security](04-security.md).
 
 ## 5. Active Directory: the account, the base DN, the three groups
 
+Everything in this chapter is what `prepare-ad.ps1` does for you, and the
+script is the better way: the three group SIDs and the CA configuration string
+are the values people get wrong, and getting them wrong does not fail loudly.
+What follows is what it does, so you can check it or do it by hand.
+
+### The names are yours
+
+Every domain names things its own way. Service accounts turn up as
+`svc-blinkylite`, `SVC_BlinkyLite`, `s.blinkylite`, `a-blinky`; role groups as
+`BlinkyLite-Admins`, `GG_BlinkyLite_Admin`, `ROL-BL-ADM`, `BlinkyLite Admins`.
+
+**BlinkyLite does not care.** It matches groups by **SID**, never by name, and
+it binds LDAP with whatever account you give it. Rename a group after
+installation and nothing breaks; the SID does not change.
+
+The script does care, because it is the thing that *creates* those objects, so
+it shows the four names it is about to use and lets you type your own:
+
+```
+      service account          svc-blinkylite
+      Admin group              BlinkyLite-Admins
+      SecurityOfficer group    BlinkyLite-SecurityOfficers
+      Helpdesk group           BlinkyLite-Helpdesk
+
+   Do those names fit your naming standard? [Y/n]
+```
+
+For an unattended run, pass them instead of answering:
+
+```powershell
+.\prepare-ad.ps1 -ServerName blinkylite.corp.example `
+    -Path 'OU=BlinkyLite,OU=Services,DC=corp,DC=example' `
+    -ServiceAccount 'SVC_BlinkyLite' `
+    -AdminGroup 'GG_BlinkyLite_Admin' `
+    -SecurityOfficerGroup 'GG_BlinkyLite_SecOff' `
+    -HelpdeskGroup 'GG_BlinkyLite_HD' `
+    -GeneratePassword -NonInteractive
+```
+
+Two rules the script enforces, because AD's own message names no field: a
+`sAMAccountName` is at most 20 characters, and `\ / : * ? " < > | [ ] + = ; ,`
+are not allowed in one.
+
+### How operators type their own name
+
+A different naming question, and one BlinkyLite answers rather than asks: the
+sign-in box takes whatever form your domain uses.
+
+| Typed | What the server does |
+|---|---|
+| `jan.kowalski@corp.example` | searches `userPrincipalName` for exactly that string |
+| `CORP\jan.kowalski` | searches `sAMAccountName`; the domain part is **ignored for the search and replaced** with the NetBIOS name this server is configured for |
+| `jan.kowalski` | the same, as `sAMAccountName` |
+
+Two consequences worth knowing. A domain whose **UPN suffix differs from its
+DNS name** — `@corp.com` inside `corp.local`, which is common — works, because
+the UPN form is matched against the attribute and nothing is derived from the
+domain name. And `OTHERDOMAIN\somebody` does not let anyone in through a
+trust: the typed domain is dropped on purpose, because this server serves one
+domain and binding across a trust is not something it should offer.
+
+So there is nothing to configure for user naming, and nothing a convention can
+break. The base DN is the only thing that narrows who may sign in.
+
+### One step at a time
+
+The steps belong to different people. Somebody with rights in one OU makes the
+groups, somebody else runs the CA, and the keytab needs rights neither of them
+has. So each step runs on its own:
+
+```powershell
+.\prepare-ad.ps1 -ListSteps          # groups, account, ca, cacert, kerberos, answers
+.\prepare-ad.ps1 -Steps ca,answers -ServerName ... -Path ...
+```
+
+The domain is always read first, because everything needs it. **Anything a
+skipped step would have produced is carried over from the answers file of the
+previous run** — so running one step does not empty the rest of the file, and a
+run that only re-picks the CA keeps the group SIDs and the password it wrote
+last time. The previous file is kept as `answers.env.bak` either way.
+
 ### The service account
 
 An ordinary user. No groups, no privileges, no mailbox. The server uses it to
@@ -258,6 +339,33 @@ continues; it is your estate.
 
 ## 6. The CA and the template
 
+### When there is more than one CA
+
+An Enterprise PKI with exactly one CA is the small case, not the normal one: a
+policy CA, two issuing CAs per region, an old one kept alive for renewals.
+BlinkyLite enrolls against **one** of them, named in `BLINKYLITE_CA_CONFIG`,
+and `prepare-ad.ps1` lists what the forest publishes and asks which:
+
+```
+   3 certification authorities in this forest:
+
+      1  policy.corp.example\Corp Policy CA
+         0 templates published
+      2  ca-eu.corp.example\Corp Issuing CA EU
+         1 templates published
+      3  ca-us.corp.example\Corp Issuing CA US
+         1 templates published
+```
+
+Pick the one that publishes **both** your Enrollment Agent template and your
+target template. If they sit on different CAs, BlinkyLite cannot use them: the
+agent certificate signs a request that goes to the same CA that must accept the
+signature. For an unattended run, `-CaConfig 'ca-eu.corp.example\Corp Issuing CA EU'`.
+
+A CA with 0 published templates is almost always a policy or root CA — it
+issues to CAs, not to people, and enrolling against it fails with
+`CERTSRV_E_TEMPLATE_DENIED`.
+
 This is the part that takes longest if it is not already in place, and it is
 the part BlinkyLite cannot do for you. What the template needs, and why:
 
@@ -301,12 +409,15 @@ Without those, revocation requests queue up and fail. See
 
 ---
 
-## 7. The TLS certificate, from a PFX
+## 7. The TLS certificate
 
 The server will not start without HTTPS outside development, and nginx verifies
 the server's own certificate against the name you configured. So the name on
 the certificate, the name in DNS and the name people type must be the same
 string.
+
+The script takes it either way: a `.pfx` (what a Windows CA hands you) or the
+three PEM files a Linux CA, an internal PKI or certbot hands you.
 
 ### Getting the PFX
 
@@ -340,6 +451,30 @@ otherwise:
 - **the server's name is one of the certificate's names.** If it is not, nginx
   answers `502` on every `/api` call and the only clue is one line in its log:
   *upstream SSL certificate does not match*. The script refuses to continue.
+- **the chain actually verifies** against `certs/upstream-ca.crt`, with the
+  same flags nginx uses. This is the check the first real deployment did not
+  have: the script said everything was fine and every page was a `502`, because
+  OpenSSL will not verify a chain without a self-signed certificate to anchor
+  it. Now a chain that will not verify stops the script, with the reason nginx
+  would have written in its log hours later.
+
+### Or three PEM files
+
+Option 2 in that step. You give three paths, and the script joins them:
+
+| You give | What it is |
+|---|---|
+| certificate | your server's certificate, PEM |
+| private key | its key, PEM, not encrypted |
+| chain | the CA certificates above yours (optional, if the certificate file already holds them) |
+
+This exists because **nginx does not load three files.** `ssl_certificate`
+takes the leaf *and* the intermediates in one file, in that order; only the key
+is separate. Joining them by hand in the wrong order fails as a handshake
+error that says nothing about order, so the script does it — and it tolerates
+what CAs really hand out: a "certificate" file with the chain already in it, a
+"chain" file that repeats the leaf, and a root in either of them (which goes to
+`certs/upstream-ca.crt`, never into what the server sends).
 
 If your PFX was exported with older defaults, OpenSSL 3 cannot read it with its
 default provider (RC2 was moved out). The script retries with `-legacy` by
@@ -436,8 +571,55 @@ reasons.
 
 Then the station: a domain-joined Windows machine, an operator with an
 Enrollment Agent certificate, a reader, and the client package from the same
-release. Put the installers in `downloads/` and they appear on the console's
-Tools page, which is the easiest way to get them onto a station.
+release. One command on the server fetches it and puts it on the console's
+Tools page, where a station finds it at the server it will talk to:
+
+```bash
+cd /opt/blinkylite
+sudo ./fetch-downloads.sh
+```
+
+It downloads the station zips from the **latest** release, checks them against
+that release's own `SHA256SUMS.txt` and writes `downloads/index.json`. Those
+zips need no installer, no .NET and no signature.
+
+If the latest release is newer than this server, the script says so — a station
+newer than its server is the normal direction and usually harmless, but it is
+never what anybody intended; it means the server was left behind. Use
+`--match-server` to take the version this server actually runs, or
+`--version 0.1.188` for a particular one.
+
+MSIX packages are a different matter and are not in a release: Windows installs
+an MSIX only with a signature it trusts, and that key is not in CI. A site that
+wants them builds them with `packaging/client/Build-Msix.ps1`, signs them with
+its own code-signing certificate and copies the result into `downloads/` — and
+then does **not** run `fetch-downloads.sh`, which refuses where MSIX packages
+already are rather than take them off the page.
+
+### Signing in with a Windows account
+
+Optional, and off until a keytab exists. With it, an operator at a
+domain-joined station is signed in by their Windows session and types no AD
+password; without it, everybody types their AD password, which is what the lab
+ran on for months.
+
+```powershell
+.\prepare-ad.ps1 -ServerName blinkylite.corp.example `
+    -Path 'OU=BlinkyLite,DC=corp,DC=example' -Steps kerberos,answers
+```
+
+That step asks three things and checks the fourth:
+
+| | |
+|---|---|
+| the SPN | `HTTP/<the name people type>`. Kerberos asks for the name in the address bar, not the host's own name — a CNAME needs the SPN of the CNAME |
+| the account that holds it | **its own account**, never the LDAP service account. `ktpass` rewrites the password *and* the `userPrincipalName` of whatever account it touches; pointed at the LDAP account it breaks every user lookup, and the symptom is a server that cannot find anybody — nothing that mentions Kerberos |
+| whether to run `ktpass` | it runs with `+rndpass`, so the account's password becomes random and the keytab is the only copy of it. Which is right for an account nobody signs in as, and it means the command holds no secret and can be pasted into a ticket |
+| whether the SPN is already taken | asked of AD across the forest. Two accounts with the same SPN is worse than none: the KDC refuses tickets for both, so the script stops and tells you the `setspn -D` that fixes it |
+
+`ktpass.exe` comes with the AD DS role, so it is on every domain controller and
+on a workstation with RSAT. Without it the script prints the exact command to
+run elsewhere and changes nothing.
 
 The station does not need to be told the server's address by hand. One registry
 value, through Group Policy, configures the whole fleet — and the same value is

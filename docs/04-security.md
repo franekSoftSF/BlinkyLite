@@ -155,11 +155,14 @@ web console: touch the key, or six digits.
   not re-checked but inherited from the row the registration wrote. That is why
   the AAGUID sits in the database: what we believed at registration stays
   readable.
-- **The second factor is mandatory; the code no longer is** (0029, D-50). At
-  the first sign-in the operator picks a key or an app with codes. Whoever
-  picks a key alone **will not be able to sign in to the WPF client or the
-  tools on a station** — there is no WebAuthn there — and the console says so
-  at the moment of choosing, not later. An Admin withdrawing the factor takes
+- **The code first, a key after it** (D-53, narrowing D-50). At the first
+  sign-in the operator sets up an app with codes - no choice, because a key
+  alone **cannot sign in to the WPF client or the tools on a station**, where
+  there is no WebAuthn, and that is the one job the console exists for. A key
+  is added afterwards, from the account window, with a full token; the ticket a
+  password earns does not reach key registration at all. Signing in with a key
+  stays exactly as it was (0028): an operator who has one is offered it first
+  in the browser. An Admin withdrawing the factor takes
   the code **and** every key still in service: a reset after which a key still
   signs in is not a reset.
 - **The first factor is set up on a ticket, every later one with a full

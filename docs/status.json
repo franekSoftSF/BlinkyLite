@@ -204,6 +204,19 @@
   ],
   "decisions": [
     {
+      "id": "D-07a",
+      "choice": "Zapis wyłącznie przez funkcje PL/pgSQL bl_*; rola aplikacji bez INSERT/UPDATE/DELETE",
+      "state": "locked",
+      "decidedOn": "2026-09-19",
+      "by": "owner"
+    },
+    {
+      "id": "D-07b",
+      "choice": "Schemat w numerowanych skryptach SQL, mapowania sprawdzane SchemaValidatorem",
+      "state": "locked",
+      "decidedOn": "2026-09-19"
+    },
+    {
       "id": "D-01",
       "choice": ".NET 10; klient win-x64 i win-arm64",
       "state": "locked",
@@ -245,19 +258,6 @@
       "state": "locked",
       "decidedOn": "2026-09-19",
       "by": "owner"
-    },
-    {
-      "id": "D-07a",
-      "choice": "Zapis wyłącznie przez funkcje PL/pgSQL bl_*; rola aplikacji bez INSERT/UPDATE/DELETE",
-      "state": "locked",
-      "decidedOn": "2026-09-19",
-      "by": "owner"
-    },
-    {
-      "id": "D-07b",
-      "choice": "Schemat w numerowanych skryptach SQL, mapowania sprawdzane SchemaValidatorem",
-      "state": "locked",
-      "decidedOn": "2026-09-19"
     },
     {
       "id": "D-08",
@@ -512,15 +512,15 @@
       "by": "owner"
     },
     {
-      "id": "D-47",
-      "choice": "HID Crescendo wypada z produktu - kart juz nie ma. Sterownik, ktorego nie ma na czym uruchomic, nie wyjdzie z done-unverified nigdy, wiec wychodzi caly: src/BlinkyLite.Crescendo, tools/BlinkyLite.CrescendoLab, SDK HID, przelacznik allow_unattested_keys (migracja 0014 zdejmuje kolumne i zawezia bl_issuance_attested do YubicoAttestation) oraz teksty w czterech jezykach. Serwer odmawia wydania kazdej rodzinie poza YubiKey zanim powstanie sekret. Historia zostaje czytelna: rodzina Crescendo i key_evidence = GeneratedOnCard dalej sie czytaja, bo wydania i audyt sa tylko dopisywane - te karty da sie przejrzec, wycofac i uniewaznic. Czego juz nie da sie zrobic: otworzyc takiej karty, odblokowac jej PIN-u ani jej wyczyscic. Z fazy 8 zostaje 0080 (abstrakcja tokenu, bo Unlock nie moze widziec silnika - D-36) i 0081 (tozsamosc karty). Odwoluje D-42 i D-43; R-13 oraz Q-12 i Q-13 sa bezprzedmiotowe.",
+      "id": "D-46",
+      "choice": "Uklad konsoli web wedlug ArchitectUI (DashboardPack/architectui-angular-theme-free), bo pozostale aplikacje w firmie wygladaja tak samo: staly pasek boczny 280 px z pozycjami pogrupowanymi pod naglowkami, gorny pasek 60 px, szare tlo pod bialymi kartami z miekkim cieniem, pasek tytulu strony z kafelkiem ikony. Kolory i znak bez zmian - paleta z D-20 i Palette.cs obowiazuje dalej wartosc w wartosc (WebPaletteTests), zaden kolor motywu nie wchodzi, a odcienie akcentu powstaja z color-mix na --bl-accent-fill. Motyw nie jest zaleznoscia: bierzemy uklad i miary, nie Bootstrapa. Uszczegolowia D-30 w czesci o wygladzie podobnym do Blinky.",
       "state": "locked",
       "decidedOn": "2026-11-23",
       "by": "owner"
     },
     {
-      "id": "D-46",
-      "choice": "Uklad konsoli web wedlug ArchitectUI (DashboardPack/architectui-angular-theme-free), bo pozostale aplikacje w firmie wygladaja tak samo: staly pasek boczny 280 px z pozycjami pogrupowanymi pod naglowkami, gorny pasek 60 px, szare tlo pod bialymi kartami z miekkim cieniem, pasek tytulu strony z kafelkiem ikony. Kolory i znak bez zmian - paleta z D-20 i Palette.cs obowiazuje dalej wartosc w wartosc (WebPaletteTests), zaden kolor motywu nie wchodzi, a odcienie akcentu powstaja z color-mix na --bl-accent-fill. Motyw nie jest zaleznoscia: bierzemy uklad i miary, nie Bootstrapa. Uszczegolowia D-30 w czesci o wygladzie podobnym do Blinky.",
+      "id": "D-47",
+      "choice": "HID Crescendo wypada z produktu - kart juz nie ma. Sterownik, ktorego nie ma na czym uruchomic, nie wyjdzie z done-unverified nigdy, wiec wychodzi caly: src/BlinkyLite.Crescendo, tools/BlinkyLite.CrescendoLab, SDK HID, przelacznik allow_unattested_keys (migracja 0014 zdejmuje kolumne i zawezia bl_issuance_attested do YubicoAttestation) oraz teksty w czterech jezykach. Serwer odmawia wydania kazdej rodzinie poza YubiKey zanim powstanie sekret. Historia zostaje czytelna: rodzina Crescendo i key_evidence = GeneratedOnCard dalej sie czytaja, bo wydania i audyt sa tylko dopisywane - te karty da sie przejrzec, wycofac i uniewaznic. Czego juz nie da sie zrobic: otworzyc takiej karty, odblokowac jej PIN-u ani jej wyczyscic. Z fazy 8 zostaje 0080 (abstrakcja tokenu, bo Unlock nie moze widziec silnika - D-36) i 0081 (tozsamosc karty). Odwoluje D-42 i D-43; R-13 oraz Q-12 i Q-13 sa bezprzedmiotowe.",
       "state": "locked",
       "decidedOn": "2026-11-23",
       "by": "owner"
@@ -558,6 +558,12 @@
       "choice": "Angielski jest podstawowym jezykiem dokumentacji, a wydanie niesie paczki (0059). docs/ jest po angielsku, polskie tlumaczenie w docs/pl z odnosnikiem w kazdym pliku: dokumentacja jest tym, co ktos z zewnatrz czyta pierwsze, a czytelnik, ktory musi ja sobie tlumaczyc, przestaje czytac. Publiczne repozytorium przestaje byc zrzutem robionym recznie: publish-docs.yml wypycha docs/ na kazdym tagu vX.Y.Z, a release-packages.yml publikuje tam wydanie z paczkami stacji (self-contained, bez instalatora), modulem PowerShell i paczka wdrozeniowa (compose, setup.sh/setup.ps1, pliki startowe bazy, docs), zeby serwer dal sie wdrozyc bez dostepu do kodu. MSIX-ow CI nie buduje: sa podpisane kluczem nieeksportowalnym z jednej maszyny, wiec zbudowany w CI i tak by sie nie zainstalowal. Dolacza sie je do wydania recznie, z podpisem self-signed, ktoremu stacja musi najpierw zaufac - na wdrozenie stacje podpisuje sie wlasnym CA organizacji. Skrypty wdrozeniowe importuja certyfikat TLS z PFX, bo to jest to, co administrator dostaje z firmowego CA.",
       "state": "locked",
       "decidedOn": "2026-11-24"
+    },
+    {
+      "id": "D-53",
+      "choice": "Kod zawsze pierwszym skladnikiem, klucz zawsze drugim (zwezenie D-50); endpointy rejestrujace klucz na bilecie logowania usuniete",
+      "state": "locked",
+      "decidedOn": "2026-12-09"
     }
   ],
   "openQuestions": [
@@ -962,14 +968,6 @@
       "gap": "WPF i PowerShell nie zostaly jeszcze uruchomione pod https://<nazwa> bez portu. Negotiate przez proxy czeka na 0025."
     },
     {
-      "id": "0060",
-      "phase": 6,
-      "title": "Powiadomienie o wygaśnięciu przez bota Teams (po 1.0)",
-      "state": "open",
-      "owner": "cloud-ai",
-      "proof": null
-    },
-    {
       "id": "0056",
       "phase": 3,
       "title": "Odblokowanie PIN dla posiadacza klucza",
@@ -1004,6 +1002,14 @@
       "owner": "cloud-ai",
       "proof": "2026-11-24: docs/ przetlumaczone na angielski jako jezyk podstawowy (14 dokumentow), polskie wersje przeniesione do docs/pl z odnosnikiem do angielskiej w kazdym pliku; 11-wymagania-i-wdrozenie.md -> 11-requirements-and-deployment.md, nowy docs/14-install-guide.md (przewodnik admina: AD i trzy grupy, base DN, Docker Desktop/WSL2, wolumeny, minimum i zalecane, PFX, co moze pojsc nie tak). tools/check-docs-public.sh dalej przechodzi. publish-docs.yml publikuje docs/ razem z docs/pl i angielskim README. release-packages.yml na tagu vX.Y.Z buduje i wrzuca do wydania w publicznym repozytorium: blinkylite-station-win-x64.zip i -win-arm64.zip (klient + Unlock + CardLab Station, self-contained, z kontrola naglowka PE), modul PowerShell oraz blinkylite-deploy-<wersja> w tar.gz i zip (docker-compose.yml, docker-compose.ghcr.yml, .env.example, db/init, docker/postgres, withdraw-second-factor.sh, setup.sh, setup.ps1, docs) plus SHA256SUMS.txt. Paczka wdrozeniowa jest skladana z prawdziwych plikow repozytorium, nie z drugiej kopii. deploy/setup.sh: odmawia przy docker compose < 2.24, importuje certyfikat z PFX (sprawdza, ze klucz pasuje do certyfikatu, sklada lisc + posrednie bez roota, odmawia, gdy nazwa serwera nie jest w certyfikacie - bo to 502 na kazdym /api), zostawia istniejacy KEK, nadaje sekretom 999:1654 i 1654:1654, sprawdza SID-y trzech grup i pisze .env razem z COMPOSE_FILE. deploy/setup.ps1 to samo na Docker Desktop: wymaga pwsh 7+, odmawia w trybie kontenerow Windows, dzieli PFX przez .NET (bez openssl), prostuje CRLF w skryptach startowych bazy i sprawdza zarezerwowane zakresy portow Hyper-V/WSL. 2026-11-24, tag v0.1.181: wydanie z szescioma plikami jest w publicznym repozytorium (https://github.com/franekSoftSF/BlinkyLite/releases/tag/v0.1.181), obrazy 0.1.181 w ghcr. 2026-11-25: oba zadania publikujace przeszly w calosci same, po dodaniu sekretu PUBLIC_DOCS_TOKEN i po naprawieniu bitu +x trzech skryptow - publish-docs skonczylo sie 'Dokumentacja bez zmian', czyli automat daje dokladnie to, co wypchnieto wczesniej recznie, a release-packages podmienilo wszystkie szesc plikow. Paczka z CI sprawdzona po pobraniu: suma kontrolna z SHA256SUMS.txt zgadza sie, a setup.sh, withdraw-second-factor.sh i 20-passwords.sh maja w archiwum 0755. 2026-11-25: do wydania dolozone recznie cztery MSIX-y 0.1.181.0 (klient i Unlock, x64 i arm64), BlinkyLite-SelfSigned.cer, index.json dla strony Narzedzia i osobny SHA256SUMS-msix.txt (osobny, bo kolejny przebieg release-packages.yml nadpisuje SHA256SUMS.txt i zdjalby te wiersze). Podpis self-signed CN=BlinkyLite ze znacznikiem czasu DigiCert - bez znacznika podpis umarlby razem z certyfikatem w 2028. Sprawdzone po pobraniu z wydania: suma kontrolna zgadza sie, podpis Valid, certyfikat w wydaniu to ten sam, ktory podpisal, i nie zawiera klucza prywatnego. Manifest kazdej paczki zgadza sie z architektura jej plikow .exe, a oba pakiety klienta to wydanie Station (D-35): implementacje reset i personalise sa wyciete przez #if, zostaje tylko odmowa. 2026-11-25, pierwsze prawdziwe uruchomienie: setup.ps1 z opublikowanej paczki przeszedl na Docker Desktop od zera do odpowiadajacego /health (pull obrazow 0.1.181 z ghcr, 17 migracji, 'schema ok', nginx oddaje 200 na https). Wyszly dwa bledy, oba poprawione i sprawdzone ponownie. Pierwszy: .env dostawal COMPOSE_FILE z dwukropkiem, a compose na Windows dzieli na srednik - kazde 'docker compose' umieralo na 'GetFileAttributesEx ...yml:...yml: nie mozna odnalezc pliku', czyli skrypt pisal .env, ktory nie dzialal na jedynej platformie, dla ktorej jest; teraz oba skrypty pisza jeszcze COMPOSE_PATH_SEPARATOR=: i ta sama forma .env dziala na obu systemach. Drugi: ACL na secrets\\ nadawano po angielskich nazwach kont (BUILTIN\\Administrators, NT AUTHORITY\\SYSTEM), ktorych na zlokalizowanym Windows nie ma - AddAccessRule rzucal 'identity references could not be translated' i katalog z KEK-iem zostawal z dziedziczonymi prawami; teraz dobrze znane SID-y, sprawdzone na pl-PL (ZARZADZANIE NT\\SYSTEM, BUILTIN\\Administratorzy, konto uzytkownika, dziedziczenie wylaczone). Sprawdzona tez bezkolizyjnosc: proba chodzila pod wlasna nazwa projektu, wolumen istniejacego stacku pozostal nietkniety. 2026-12-01, wydanie 0.1.187: oba poprawione skrypty wyszly w paczce, a tag przeszedl przez wszystkie trzy workflow sam (obrazy, docs, paczki). Sprawdzone na opublikowanej paczce: .env ma COMPOSE_FILE i COMPOSE_PATH_SEPARATOR, compose wczytuje i scala oba pliki, a ACL na secrets\\ wychodzi poprawnie na pl-PL - czyli dokladnie te dwa bledy, ktore zatrzymaly 0.1.181, sa po stronie wydania zamkniete. Tego przebiegu nie udalo sie doprowadzic do /health: demon Dockera przestal odpowiadac miedzy krokiem 1 a 10. Przy okazji wyszlo, ze komunikat obwinial wtedy ghcr.io, czyli wysylal administratora na firewall - oba skrypty sprawdzaja teraz demona, zanim obwinia siec, i mowia, ze nic nie jest stracone. Do wydania doszly cztery MSIX-y 0.1.187.0 z certyfikatem i sumami; wydanie 0.1.181 jest oznaczone jako nieaktualne, z opisem obu bledow. Uwaga do tego samego dnia: w tym drzewie pracuje druga sesja i poprawka obslugi bledu przepadla miedzy zapisem a commitem, tak ze 6abda8e wolal w setup.ps1 funkcje Stop-IfDaemonGone, ktorej nie definiowal. Zadna wydana paczka tego nie niosla (0.1.187 jest otagowane na edb2667, czyli wczesniej). Naprawione w obu skryptach i sprawdzone kontrola na drzewie skladniowym PowerShell: kazda wolana funkcja Verb-Noun jest albo zdefiniowana w pliku, albo istnieje jako polecenie - ta sama kontrola uruchomiona na 6abda8e wskazuje ten blad. 2026-12-08: przebieg na opublikowanej paczce 0.1.187 dokonczony od zera do konca - swieze rozpakowanie zipa z wydania, nowy PFX, setup.ps1 -Unattended, exit 0, /health oddaje {\"status\":\"ok\",\"version\":\"0.1.187\"} i to samo przez nginx po HTTPS (HTTP 200), 'schema ok', ACL na secrets\\ odcieta od dziedziczenia. Czyli opublikowana paczka dla Windows stawia serwer bez dostepu do kodu. 2026-12-08, setup.sh uruchomiony pierwszy raz: paczka z wydania (tar.gz, setup.sh przyszedl z bitem +x) rozpakowana w jednorazowym kontenerze z wlasnym dockerd, ./setup.sh --unattended, exit 0, obrazy 0.1.187 pobrane, /health oddaje ok i 'schema ok'. Potwierdzony model wlasnosci, ktorego na Windows sprawdzic nie bylo jak: hasla bazy 999:1654 640, reszta sekretow 1654:1654 600, .env 640. Drugi przebieg idempotentny ('keeping secrets/...', certyfikat 'already here'). Wyszedl jeden blad: kontrola wolnego miejsca uzywala df -BG --output=avail, czyli opcji tylko z GNU coreutils, wiec na BusyBox polecenie padalo, wartosc leciala na 0 i skrypt ostrzegal '0 GB free. 20 GB is the minimum' przy terabajcie. Teraz df -Pk (POSIX) - pokazuje 923 GB. 2026-12-08, przygotowanie do wydania 0.1.188: pierwsza komenda z kazdej dokumentacji nie dzialala - paczka rozpakowuje sie do jednego katalogu z numerem wersji, a instrukcja mowila 'tar xzf ... -C /opt/blinkylite' i zaraz 'cd /opt/blinkylite && sudo ./setup.sh', czyli setup.sh lezal poziom nizej. Poprawione o --strip-components=1 w piatce miejsc (publiczne README, notka wydania, deploy/README, docs/11, docs/14) i sprawdzone na prawdziwym pobraniu z wydania 0.1.187; zip ma ten sam prefiks, wiec na Windows wchodzi sie do tego katalogu. Doszedl deploy/prepare-ad.ps1: zaklada trzy grupy rol i konto uslugi, gdy ich nie ma, a istniejace zostawia bez zmiany (istniejacemu kontu nie zmienia hasla), czyta z AD ciag konfiguracyjny CA i nazwy opublikowanych szablonow, eksportuje certyfikaty CA do ldap-ca.crt i pisze answers.env, ktory setup.sh czyta przez 'set -a; . ./answers.env'. Cytowanie wartosci sprawdzone przeciw sh: DN ze spacjami, DOMAIN\\konto i 'SUBCA\\Corp Issuing CA' wracaja nietkniete. W wydaniu jedzie dwa razy - w paczce i osobno pod nazwa bez numeru wersji, zeby dalo sie go pobrac jedna linia, bo uruchamia sie na kontrolerze domeny, zanim na serwerze cokolwiek jest rozpakowane.",
       "gap": "Odpowiedzi o AD i CA we wszystkich probach byly wymyslone, wiec zadne powiazanie LDAPS, zaden prawdziwy SID grupy i zadne wydanie karty nie przeszly z paczki. deploy/prepare-ad.ps1 nie byl ani razu uruchomiony na prawdziwej domenie: przechodzi parser PowerShella i kontrole na nieistniejace funkcje, a jego cytowanie jest sprawdzone przeciw sh, ale zadnego New-ADGroup, Get-ADObject ani eksportu certyfikatow CA nikt nie wykonal. setup.sh przeszedl w kontenerze na BusyBox/Alpine, nie na prawdziwym serwerze z glibc - timedatectl i ss tam nie istnialy, wiec kontrola zegara i zajetych portow zostala pominieta i jest dalej nieuruchomiona. Zadnego MSIX-a z wydania nie zainstalowano na stacji. Skryptow z deploy/ nie sprawdza zadne CI."
+    },
+    {
+      "id": "0060",
+      "phase": 6,
+      "title": "Powiadomienie o wygaśnięciu przez bota Teams (po 1.0)",
+      "state": "open",
+      "owner": "cloud-ai",
+      "proof": null
     },
     {
       "id": "0070",
@@ -1113,8 +1119,35 @@
       "title": "Paczki stacji pobierane z wydania do downloads/",
       "state": "done-unverified",
       "owner": "cloud-ai",
-      "proof": "2026-12-09: deploy/fetch-downloads.sh uruchomiony w czystym kontenerze ubuntu:24.04 przeciw prawdziwemu wydaniu 0.1.188 - pobral obie paczki stacji, sprawdzil je przez sha256sum -c wedlug SHA256SUMS.txt z wydania i zapisal poprawny index.json (wersja wyjeta z nazwy paczki wdrozeniowej, rozmiary i sumy zgodne). Strona Narzedzia rozroznia teraz zip od MSIX-a: bez slowa o podpisie, z aplikacja do odblokowania na liscie zawartosci i z instrukcja Expand-Archive plus wpis rejestru z adresem wzietym z adresu samej konsoli. Teksty w czterech jezykach, web buduje sie bez ostrzezen.",
-      "gap": "Strony nikt nie widzial w przegladarce - obraz web nie zostal przebudowany ani wydany, wiec na serwerze w labie dziala nadal stara wersja strony. Zadna stacja nie zostala uruchomiona z tak pobranej paczki. Skrypt nie byl uruchomiony na prawdziwym serwerze, tylko w kontenerze."
+      "proof": "2026-12-09: deploy/fetch-downloads.sh uruchomiony w czystym kontenerze ubuntu:24.04 przeciw prawdziwemu wydaniu 0.1.188 - pobral obie paczki stacji, sprawdzil je przez sha256sum -c wedlug SHA256SUMS.txt z wydania i zapisal poprawny index.json (wersja wyjeta z nazwy paczki wdrozeniowej, rozmiary i sumy zgodne). Strona Narzedzia rozroznia teraz zip od MSIX-a: bez slowa o podpisie, z aplikacja do odblokowania na liscie zawartosci i z instrukcja Expand-Archive plus wpis rejestru z adresem wzietym z adresu samej konsoli. Teksty w czterech jezykach, web buduje sie bez ostrzezen. Wydane w 0.1.189: paczka pobrana z wydania i sprawdzona suma, fetch-downloads.sh przyszedl z bitem wykonywalnosci i dziala z miejsca, a opublikowany obraz web z ghcr wstaje w obu ukladach certyfikatow i buduje kotwice (z certs/upstream-ca.crt oraz, przy starej instalacji samopodpisanej, z samego certyfikatu serwera).",
+      "gap": "Strony z zipami nikt nie widzial w przegladarce. Zadna stacja nie zostala uruchomiona z paczki pobranej przez ten skrypt. Skrypt nie byl uruchomiony na prawdziwym serwerze, tylko w kontenerze ubuntu:24.04."
+    },
+    {
+      "id": "0096",
+      "phase": 5,
+      "title": "A certificate that is not a PFX, and a chain that is actually checked",
+      "state": "done-unverified",
+      "owner": "cloud-ai",
+      "proof": "Szesc ukladow na prawdziwym openssl w ubuntu:24.04: trzy pliki z korzeniem w lancuchu, certyfikat z lancuchem w sobie, lancuch powtarzajacy lisc, brak posredniego (zatrzymuje skrypt z \"unable to get local issuer certificate\" - ta sama linia, ktora nginx wypisal w labie), klucz od innego certyfikatu (odrzucony) i ta sama tresc jako PFX (bez zmiany po refaktorze).",
+      "gap": "Nie uruchomione na prawdziwym serwerze z certyfikatem z CA innego niz Windows. Sciezka trzech plikow nie przeszla jeszcze pelnego setup.sh od poczatku do konca, tylko same funkcje."
+    },
+    {
+      "id": "0097",
+      "phase": 5,
+      "title": "The AD script stops assuming it is the only one in the domain",
+      "state": "done-unverified",
+      "owner": "cloud-ai",
+      "proof": "Szesc scenariuszy na podstawionych poleceniach AD: nazwy domyslne, domena z wlasnym standardem nazw, trzy CA wybrane parametrem, jeden krok na istniejacym answers.env (SID-y grup i haslo zachowane, CA podmienione), krok keytab bez ktpass.exe na maszynie, oraz SPN zajety przez inne konto (zatrzymuje sie, nic nie zmienia). Wyszly z tego dwa prawdziwe bledy: $caConfig byl tym samym co parametr -CaConfig (PowerShell nie rozroznia wielkosci liter), a wygenerowane haslo bylo wypisywane na ekran.",
+      "gap": "Nie uruchomione na prawdziwej domenie po tych zmianach. ktpass nie byl wykonany ani razu - na tej maszynie nie ma RSAT-a, wiec sprawdzona jest tylko galez \"ktpass.exe nie istnieje\". Zadnego keytaba nie zrobiono i zaden serwer go nie czytal."
+    },
+    {
+      "id": "0098",
+      "phase": 5,
+      "title": "A security key on a station, with no browser in it",
+      "state": "open",
+      "owner": "cloud-ai",
+      "proof": "",
+      "gap": "Nic nie napisane. Mechanizm istnieje i byl mierzony na sprzecie w produkcie siostrzanym (Blinky-Windows-Credential-Provider, blinky/agent/Blinky.Agent/WebAuthn, ten sam autor, Apache-2.0) - do przeniesienia jest klient CTAP2 (HID i PC/SC), koperta wyzwania z origin po stronie serwera, obsluga w oknie WPF i teksty w czterech jezykach."
     }
   ],
   "notVerified": [
