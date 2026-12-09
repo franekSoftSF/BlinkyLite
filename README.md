@@ -45,11 +45,20 @@ Every answer it asks for, why it asks, and what goes wrong when one is wrong:
 | `blinkylite-station-win-x64.zip` | the issuing station: the WPF client, the PIN unblock application and the command-line tool — self-contained, unzip and run |
 | `blinkylite-station-win-arm64.zip` | the same for ARM64 laptops |
 | `blinkylite-powershell-<version>.zip` | the binary module for pwsh 7.6+ |
+| `blinkylite-station-win-x64.msi` / `-arm64.msi` | the same station as an installer: Start menu entry, desktop shortcut, `blinkylite-cardlab` on the command line. Needs an administrator |
+| `blinkylite-unlock-win-x64.msi` / `-arm64.msi` | the PIN unblock application on its own, installed for one person - no administrator needed |
+| `blinkylite-overview-<version>.pdf` | what BlinkyLite is, what it does and what it refuses to do - for somebody deciding whether to use it |
+| `blinkylite-manual-<version>.pdf` | the manual: issuing a key, unblocking a PIN, revoking and clearing one, with screenshots |
 | `SHA256SUMS.txt` | checksums for all of the above |
 | `BlinkyLite-Client-<version>-x64.msix` / `-arm64.msix` | the station as an installer: Start menu entry, desktop shortcut, `blinkylite-cardlab` on the command line |
 | `BlinkyLite-Unlock-<version>-x64.msix` / `-arm64.msix` | the PIN unblock application on its own, for a machine that must not be able to issue anything |
 | `BlinkyLite-SelfSigned.cer` | the certificate the MSIX packages are signed with — read the paragraph below before installing one |
 | `SHA256SUMS-msix.txt` | checksums for the MSIX packages and the certificate |
+
+The MSI installers are the ones a release builds. An MSI installs without a
+signature - Windows names an unknown publisher and asks - so CI can make them,
+and the Unlock one installs for a single person, which matters when somebody
+whose PIN is blocked has no administrator rights.
 
 The MSIX packages are not built by CI — they are signed with a key that is not
 exportable and lives on one machine, and an unsigned MSIX cannot be installed, so
@@ -90,6 +99,10 @@ deployment script creates or asks for all of them;
 database backup without the KEK is useless, and why that is intended.
 
 ## Documentation
+
+The **product overview** and the **user manual** are in
+[docs/product](docs/product) and, as PDFs to hand to somebody, attached to every
+release.
 
 | Document | About |
 |---|---|
