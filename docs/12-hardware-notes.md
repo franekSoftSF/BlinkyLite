@@ -269,7 +269,7 @@ The conclusions 0057 stands on:
 
 ## HID Crescendo Key V3: first contact (0080)
 
-Measured on 13 October 2026 on `SZYMON-PC` (outside the domain), an **HID
+Measured on 13 October 2026 on `WS-03` (outside the domain), an **HID
 Global Crescendo Key V3** token (USB, VID `09C3` PID `0028`), read-only —
 `CardLab inventory`, `CrescendoLab inventory` and `CrescendoCLI
 aca-props-get` / `piv-props-get` from HID SDK 2.1.0.
@@ -532,7 +532,7 @@ revocations".
 
 ## Thales IDPrime MD
 
-Measured on 16 October 2026 on `SZYMON-PC` (outside the domain), a **Thales
+Measured on 16 October 2026 on `WS-03` (outside the domain), a **Thales
 IDPrime** card in an **HID Global OMNIKEY 3x21** contact reader, read-only:
 `certutil -scinfo`, `CardLab inventory --reader OMNIKEY` and a hand-written
 PC/SC probe with nothing but `SELECT` and `GET DATA`. Nothing was written to
@@ -566,7 +566,7 @@ card and this measurement does not apply to it.
 
 ## The management key behind the PIN, and the minidriver
 
-Measured on 23 November 2026 on `SZYMON-PC`, two YubiKey 5s in two USB readers
+Measured on 23 November 2026 on `WS-03`, two YubiKey 5s in two USB readers
 at once, read-only (`CardLab inventory` and `CardLab dump` — `GET DATA` without
 a PIN). The reason: adding a second certificate to a card issued by **HID CMS**
 asks for the management key, while a card issued by **BlinkyLite** needs only

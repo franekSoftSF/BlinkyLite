@@ -253,7 +253,7 @@ Wnioski, na których stoi 0057:
 
 ## HID Crescendo Key V3: pierwszy kontakt (0080)
 
-Pomiar 13 października 2026 na `SZYMON-PC` (poza domeną), token **HID Global
+Pomiar 13 października 2026 na `WS-03` (poza domeną), token **HID Global
 Crescendo Key V3** (USB, VID `09C3` PID `0028`), tylko odczyt —
 `CardLab inventory`, `CrescendoLab inventory` i `CrescendoCLI aca-props-get` /
 `piv-props-get` z SDK HID 2.1.0.
@@ -501,7 +501,7 @@ wydana ponownie, stary certyfikat unieważniony. Od 0.1.138.0 klient sam proponu
 
 ## Thales IDPrime MD: pomiar i decyzja
 
-Pomiar 16 października 2026 na `SZYMON-PC` (poza domeną), karta **Thales IDPrime** w czytniku kontaktowym
+Pomiar 16 października 2026 na `WS-03` (poza domeną), karta **Thales IDPrime** w czytniku kontaktowym
 **HID Global OMNIKEY 3x21**, tylko odczyt: `certutil -scinfo`, `CardLab inventory --reader OMNIKEY` i ręczna sonda PC/SC
 z samymi `SELECT` i `GET DATA`. Na kartę nic nie zostało zapisane.
 
@@ -527,7 +527,7 @@ admina w challenge-response (3DES), a nie PUK-iem. SDK z thalesdocs.com/idpv dot
 
 ## 23 listopada 2026: MK za PIN-em a minidriver, pomiar na dwóch kartach
 
-Pomiar na `SZYMON-PC`, dwa YubiKey 5 w dwóch czytnikach USB jednocześnie, tylko
+Pomiar na `WS-03`, dwa YubiKey 5 w dwóch czytnikach USB jednocześnie, tylko
 odczyt (`CardLab inventory` i `CardLab dump` — `GET DATA` bez PIN-u). Powód:
 dołożenie drugiego certyfikatu do karty wydanej z **HID CMS** każe wpisać
 management key, a do karty wydanej z **BlinkyLite** wystarczy PIN. Pytanie było,
