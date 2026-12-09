@@ -32,8 +32,7 @@ manifest.json          format version, date, who exported it, the counts, the SH
 cards.jsonl            one card per line: family, serial, firmware, form factor, whether it has a PUK
 issuances.jsonl        one issuance: card, user (SAM, UPN, SID), profile, template, CA,
                        operator, station, state, dates, the certificate's thumbprint and serial,
-                       PIN/touch policy, key_evidence (0083: a Yubico attestation or the Crescendo
-                       card's word)
+                       PIN/touch policy, key_evidence (how the key's origin was proved)
 certificates/<serial>-<thumbprint>.cer   the certificate and attestation in DER
 attestations/<serial>-<issuance>.p7b     the attestation certificate + intermediate
 secrets.p7m            CMS EnvelopedData: inside it, secrets.jsonl with the PUKs and management keys
@@ -49,20 +48,20 @@ own authentication.
 ```json
 {"card_serial":29051525,"issuance_id":"…","kind":"puk","value":"48271930"}
 {"card_serial":29051525,"issuance_id":"…","kind":"mgmt-key","value":"<base64 24 B>","algorithm":10}
-{"card_serial":"4790D600901438296520","card_family":"Crescendo","issuance_id":"…","kind":"mgmt-key","value":"<base64 24 B>","algorithm":3}
 ```
 
-`card_serial` is a number for a YubiKey and text for a Crescendo (the CUID),
-as in the API (0081); `card_family` is on every card line, and in the secrets
-only where it is not a YubiKey. A Crescendo's admin key is XAUTH (3DES or AES),
-not a PIV management key — Blinky has to record it as a secret of another
-family.
+`card_serial` travels as text, as in the API (0081), and `card_family` is on
+every card line — BlinkyLite issues YubiKeys (D-47), but the export has to
+carry the rows as they are, and a family that was withdrawn still appears in
+cards issued before it went. `card_family` is in the secrets only where it is
+not a YubiKey, so that Blinky is never left guessing what kind of admin key a
+value is.
 
 ## How it maps onto Blinky
 
 | BlinkyLite | Blinky | Note |
 |---|---|---|
-| `cards` | `Token` | the serial is the identity on both sides; `family` says whether it is a YubiKey or a Crescendo (a CUID instead of a serial, XAUTH instead of a management key) |
+| `cards` | `Token` | the serial is the identity on both sides; `family` says what kind of token it is, which for anything BlinkyLite issues is a YubiKey |
 | `issuances.target_*` | `Cardholder` | Blinky resolves the person by `objectSid`, which we export |
 | `issuances` in state `Issued` | `Credential` in slot `9A` | one issuance = one certificate |
 | `issuances` in state `Superseded` | a historical `Credential` | Blinky keeps history, so the old ones go too |

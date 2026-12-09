@@ -267,7 +267,22 @@ The conclusions 0057 stands on:
 - **A blocked PUK is the end of the road for that card.** There is no command
   that lifts it without a working PIN; what is left is issuing the card again.
 
-## HID Crescendo Key V3: first contact (0080)
+## HID Crescendo: measurements of a token family that is not in the product
+
+**Not supported, and not coming (D-47).** BlinkyLite issues YubiKeys. This
+family was measured, driven and issued to in October 2026, and then withdrawn
+whole in November when the test cards went: the driver, the bench tool, the
+vendor SDK and the profile switch for keys with no manufacturer attestation are
+out of the repository, and the server refuses an issuance of any other family
+before a secret is created. Nothing below describes a thing BlinkyLite does.
+
+It stays here because this document's rule is that a measurement is marked,
+not deleted — three of the readings cost a bench day each and two of them
+([no key attestation on the C4000](#key-attestation-on-the-c4000), and what a
+minidriver does to a management key) are the evidence behind decisions that are
+still in force. Read it as a record of what was tried, not as a guide.
+
+### HID Crescendo Key V3: first contact (0080)
 
 Measured on 13 October 2026 on `WS-03` (outside the domain), an **HID
 Global Crescendo Key V3** token (USB, VID `09C3` PID `0028`), read-only —

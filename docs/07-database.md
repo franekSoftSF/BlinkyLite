@@ -67,7 +67,7 @@ Each one takes the actor: `p_actor_upn`, `p_actor_sid`,
 |---|---|---|---|
 | `bl_issuance_reserve(id, serial, family, firmware, has_puk, target…, profile…, windows_identity, workstation, puk_env, mk_env, mk_alg, kek_version, actor)` — the `id` is assigned by the server (migration 0005), because the envelopes' AAD contains it and the envelopes are created before the reservation | the issuance's `uuid` | — → `Reserved`; upsert into `cards`; the envelopes `Reserved` | `issuance.reserved` |
 | `bl_issuance_customised(id, actor)` | — | `Reserved` → `Customised`; the envelopes → `Active`, the card's previous `Active` ones → `Retired` | `issuance.customised` |
-| `bl_issuance_attested(id, attestation, intermediate, csr, key_alg, pin_policy, touch_policy, form_factor, key_evidence, actor)` *(0012: `key_evidence`)* | — | `Customised`/`Attested` → `Attested` (a resumption generates the key afresh and has to record new evidence). `YubicoAttestation` requires the attestation and the intermediate; `GeneratedOnCard` (Crescendo, D-43) is not allowed for a YubiKey (`22023`) and only when the issuance's profile has `allow_unattested_keys` in the database right now (otherwise `BL009`) | `issuance.attested` with `key_evidence` |
+| `bl_issuance_attested(id, attestation, intermediate, csr, key_alg, pin_policy, touch_policy, form_factor, key_evidence, actor)` *(0012: `key_evidence`)* | — | `Customised`/`Attested` → `Attested` (a resumption generates the key afresh and has to record new evidence). `YubicoAttestation` requires the attestation and the intermediate, and since migration 0014 it is the only value accepted — anything else is `22023 key evidence must be YubicoAttestation`, because the unsigned alternative belonged to a token family this server no longer issues (D-47) | `issuance.attested` with `key_evidence` |
 | `bl_issuance_submitted(id, ca_request_id, ea_thumbprint, actor)` | — | `Attested` → `Attested` (records `ca_request_id`) | `issuance.submitted` |
 | `bl_issuance_pending(id, actor)` | — | `Attested` → `PendingCa` | `issuance.pending` |
 | `bl_issuance_issued(id, cert_der, cert_serial, thumbprint, not_before, not_after, actor)` | — | `Attested`/`PendingCa` → `Issued`; the card's previous `Issued` → `Superseded`; `cards.current_issuance_id` | `issuance.issued` |
@@ -77,7 +77,7 @@ Each one takes the actor: `p_actor_upn`, `p_actor_sid`,
 | `bl_keytab_put(id, envelope, kek_version, sha256, principals, reason, actor)` *(0031)* | — | Admin only (`BL004`), a reason (`BL005`); the previous `Active` → `Retired`, the new one `Active` | `keytab.replaced` with the new and previous fingerprints, the principals and the reason |
 | `bl_keytab_current(actor)` *(0031)* | `(id, envelope, kek_version)` of the active keytab, or nothing | — ; called by the server at start to put the keytab into tmpfs. No audit entry: nobody sees it and the API has no way to hand it out | — |
 | `bl_recycle_start(id, serial, reason, workstation, actor)` *(0090)* | `id` | the card exists, with no issuance in flight (`BL001 error.recycle.issuance-in-flight`) and no other Recycle in the token phase (`BL010`); the same `id` twice = the same Recycle. **In the same transaction**, a revocation request for every valid certificate of the token (`Issued`, `Superseded`, `Withdrawn`, `Recycled`), historical ones included, while open requests for this card move under the new Recycle → `RevocationQueued` | `recycle.requested` with the list of requests, `revocation.requested` for each certificate |
-| `bl_recycle_authorize(id, serial, totp_step, nonce_hash, expires_at, actor)` *(0090)* | `(card_family, issuance_id, mgmt_key_envelope, mgmt_key_algorithm, kek_version)` — the envelope only for a Crescendo | `RevocationQueued`/`ResetAuthorized`/`ManualActionRequired` → `ResetAuthorized`; the serial == the Recycle's card (`BL012`); the actor's TOTP step newer than the last one used, the sign-in included (`BL006`), and consumed immediately; the nonce is kept only as a SHA-256 | `recycle.authorized` with `admin_key_released` |
+| `bl_recycle_authorize(id, serial, totp_step, nonce_hash, expires_at, actor)` *(0090)* | `(card_family, issuance_id, mgmt_key_envelope, mgmt_key_algorithm, kek_version)` — the envelope only where the station needs the admin key to wipe the token, which a YubiKey does not | `RevocationQueued`/`ResetAuthorized`/`ManualActionRequired` → `ResetAuthorized`; the serial == the Recycle's card (`BL012`); the actor's TOTP step newer than the last one used, the sign-in included (`BL006`), and consumed immediately; the nonce is kept only as a SHA-256 | `recycle.authorized` with `admin_key_released` |
 | `bl_recycle_reset_started(id, serial, nonce_hash, actor)` *(0090)* | — | `ResetAuthorized`/`ResetInProgress` → `ResetInProgress`; the serial (`BL012`), the nonce and its validity (`BL011`) | `recycle.reset-started` with the attempt number |
 | `bl_recycle_reset_result(id, serial, nonce_hash, outcome, detail, actor)` *(0090)* | the new state | the nonce is consumed; `Reset` (only after `started`) → the card's `Issued` issuances → `Recycled`, the envelopes → `Retired`, `current_issuance_id` → `NULL`, unblock requests → `Expired`, the Recycle → `RevocationPending` or `Completed`; `NotStarted` → `Failed` (the revocation requests stay); `Interrupted` → `ManualActionRequired` | `recycle.reset-completed` / `recycle.failed` / `recycle.manual-action` |
 | `bl_revocation_request(id, issuance_id, reason_code, reason, actor)` *(0090)* | the request's `id`, or the existing one if the certificate already has one | an issuance with a certificate (`BL001 error.revocation.no-certificate`); CRL reason `0, 1, 3, 4, 5`; the CA, the serial and the thumbprint **copied from the issuance** | `revocation.requested` |
@@ -162,7 +162,7 @@ The functions raise errors with their own SQLSTATE class, `BL`:
 | `BL006` | `error.totp.invalid` — the step has already been used, or the backup code is unknown or spent | 401 |
 | `BL007` | `error.totp.already-configured` | 409 |
 | `BL008` | `error.totp.setup-required` | 409 |
-| ~~`BL009`~~ | ~~`error.profile.unattested-not-allowed`~~ — withdrawn by D-47 along with Crescendo; the number does not come back into use | — |
+| ~~`BL009`~~ | ~~`error.profile.unattested-not-allowed`~~ — withdrawn by D-47 with the second token family; the number does not come back into use | — |
 | `BL010` | `error.card.recycle-in-progress` — the token is being wiped; this also covers reserving an issuance (a trigger on `issuances`) | 409 |
 | `BL011` | `error.recycle.not-authorized` — no valid reset authorisation: a wrong, spent or expired nonce | 403 |
 | `BL012` | `error.recycle.wrong-card` — the token in the reader is not the one from the request | 409 |
@@ -201,8 +201,8 @@ into the operator's language ([08](08-localization.md)). An unknown SQLSTATE =
   `SchemaValidator` compares them with `udt_name` and reported every `bigint`
   column as a mismatch.
 - A card is a family plus a serial within it (0081, migration 0009): `serial`
-  and every `card_serial` is `text`, not `bigint` — a Crescendo CUID is 80
-  bits. The functions with a card in their signature were dropped in 0009 and
+  and every `card_serial` is `text`, not `bigint`, because an identifier is
+  whatever its own family prints and not every family counts in decimal. The functions with a card in their signature were dropped in 0009 and
   created again with a `text` parameter (to PostgreSQL, a different parameter
   type is a different function); the ones that take only an issuance row work
   unchanged.

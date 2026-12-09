@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="brand/blinkylite-logo.png" alt="BlinkyLite — Secure credentials. Simply." width="640">
+</p>
+
 # BlinkyLite
 
 Issues YubiKey 5 keys from Microsoft ADCS by Enroll On Behalf Of: it issues a
@@ -16,11 +20,11 @@ and run one script. No source code, no build, no .NET to install.
 
 ```bash
 sudo mkdir -p /opt/blinkylite
-sudo tar xzf blinkylite-deploy-0.1.194.tar.gz -C /opt/blinkylite --strip-components=1
+sudo tar xzf blinkylite-deploy-0.1.195.tar.gz -C /opt/blinkylite --strip-components=1
 cd /opt/blinkylite && sudo ./setup.sh
 ```
 
-On Windows with Docker Desktop, unpack `blinkylite-deploy-0.1.194.zip`,
+On Windows with Docker Desktop, unpack `blinkylite-deploy-0.1.195.zip`,
 enter the one directory it contains, and run `pwsh -File .\setup.ps1` from an
 elevated prompt.
 
@@ -70,8 +74,8 @@ The server and the web console are published to the GitHub Container Registry.
 Nothing has to be built:
 
 ```bash
-docker pull ghcr.io/franeksoftsf/blinkylite-server:0.1.194
-docker pull ghcr.io/franeksoftsf/blinkylite-web:0.1.194
+docker pull ghcr.io/franeksoftsf/blinkylite-server:0.1.195
+docker pull ghcr.io/franeksoftsf/blinkylite-web:0.1.195
 ```
 
 The version number is shared by both images. A running server reports its own

@@ -85,24 +85,6 @@ sequenceDiagram
 | 19 | Write it to the card | `PUT DATA 5FC105` with CLA `0x10` chaining, then read back and compare the thumbprint | a ~1 KB certificate needs chaining |
 | 20 | `/complete` | the server checks: the certificate's SPKI == the attested key, UPN/SID == the target | this closes the issuance; the card's previous issuance becomes `Superseded` |
 
-**HID Crescendo (0083, D-43)** goes through the same steps in the same order,
-through the driver on the HID SDK. The differences are in the driver, not the
-engine: a CUID instead of a serial, the XAUTH key in the ACA applet instead of
-an MK (factory is 24 × `00`, 3DES; being factory is established by
-authenticating with it, because ACA does not say), the PUK written with XAUTH,
-the PIN set through the PUK (`ResetPINTries`). **Steps 13 and 15 do not
-exist** — the C4000 and the Key V3 have no attestation (Q-11). Instead the
-station asks the card whether the key in 9A was generated on it
-(`GeneratedOnToken`) and sends `KeyEvidence = GeneratedOnCard` to the server,
-with no attestation. Only a profile with the "keys without manufacturer
-attestation" switch accepts that: the station checks it before reserving (so no
-secrets are created for nothing), the server checks it when reserving, and
-`bl_issuance_attested` checks it once more when the evidence is stored, against
-the profile as it stands in the database at that moment (`BL009`). The issuance
-records which proof it passed on in `issuances.key_evidence`. Step 20 is
-unchanged: the certificate's SPKI has to be the key from the CSR the card
-signed.
-
 ## The card's state on arrival
 
 | MK on the card | Serial in the database | What the engine does |
@@ -176,7 +158,6 @@ makes one issuance different from another:
 | `KeyAlgorithm` | `Rsa2048` by default — ECC needs `EnumerateECCCerts` |
 | `PinPolicy` | `Once`, `Always` or `Never` |
 | `TouchPolicy` | `Never`, `Always` or `Cached` |
-| keys without manufacturer attestation | off by default; only an Admin turns it on, in the console, with a reason in the audit trail, and only in the database — it cannot be set in a file (D-43). Without it the profile will not issue an HID Crescendo key, which has no attestation (0083) |
 | enabled | a disabled profile stays in the database and in the settings, but stations do not receive it; profiles are not deleted |
 
 **Profiles are configured centrally, by an administrator, on the server, and

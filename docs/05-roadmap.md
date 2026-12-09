@@ -6,8 +6,8 @@ are in [STATUS.md](STATUS.md) and [status.json](status.json); this document
 holds only the definitions.
 
 BlinkyLite is meant to stay small. Up to version 1.0 the roadmap has **18
-patches**; after 1.0 come the certificate expiry notice, a Linux agent and HID
-Crescendo tokens (phase 8, D-42). Everything not essential to "issue a key,
+patches**; after 1.0 come the certificate expiry notice and a Linux agent.
+Everything not essential to "issue a key,
 record the PUK, verify who got what" is under "Out of scope" at the bottom.
 Numbering: tens are phases.
 
@@ -52,7 +52,7 @@ through EOBO, and the PUK read from the database unblocks their PIN.
 | Patch | Title | DoD |
 |---|---|---|
 | 0030 | Web browser (Helpdesk) and card verification | A **web application** (D-25), served by nginx. The **list** of user — serial — date — state for all roles, with no PUK; the **PUK** only after picking one entry, with a reason (Admin, SO, Helpdesk); Helpdesk does not receive the detail fields from the API (a DTO test). **Details and "Verify card"** (Admin, SO): a card in the reader → the serial → the issuance from the database; the certificate in 9A == the one recorded, the attestation matching the one recorded — read-only. "Show management key" and the audit log are Admin only; every reveal is in the audit trail with the actor and the reason. "Verify card" reads a card in a reader, so it stays in WPF and PowerShell — a browser has no PC/SC. The texts come from the same `Messages` catalogue the server exposes for the four languages |
-| 0031 | Configuration in the web application | an Admin in the web application: **profiles** (name, CA, template, algorithm, PIN and touch policy, the switch for keys without manufacturer attestation from D-43) in the database through `bl_*` functions with an audit trail, with `appsettings.json` remaining the seed source; **keytab import** — Admin only, sealed with the KEK, never returned, written to disk only into tmpfs with mode 600, every replacement in the audit trail; an issuance still copies the profile into its own row (D-28, R-09) |
+| 0031 | Configuration in the web application | an Admin in the web application: **profiles** (name, CA, template, algorithm, PIN and touch policy) in the database through `bl_*` functions with an audit trail, with `appsettings.json` remaining the seed source; **keytab import** — Admin only, sealed with the KEK, never returned, written to disk only into tmpfs with mode 600, every replacement in the audit trail; an issuance still copies the profile into its own row (D-28, R-09) |
 
 ## Phase 4 — PowerShell
 
@@ -109,38 +109,20 @@ together with our agent — which is also cleaner in licensing terms, since it i
 GPL-3.0-or-later and BlinkyLite is Apache-2.0. Our agent may at most invoke its
 CLI as a separate process and say in the documentation where to get it.
 
-## Phase 8 — HID Crescendo tokens
+## Phase 8 — The token abstraction
 
-The owner's decision of 13 October 2026 (D-42): alongside YubiKey 5, BlinkyLite
-issues **HID Crescendo C4000** (a card) and **Crescendo Key V3** (a USB token)
-— from the same server, the same station, the same EOBO. It widens the scope,
-hence a phase of its own. The product's scope does not change: issuance,
-verification, PIN unblock. What changes is **what** the station is talking to.
-
-A Crescendo is not a YubiKey with a different ATR. The admin key is not a PIV
-management key but an **XAUTH** key in a separate ACA applet; the PIN and PUK
-live in ACA as well; slots come into being when a key is generated; there is no
-YubiKey serial number (there is an 80-bit **CUID**) and no Yubico attestation.
-`BlinkyLite.Piv` can read PIV on it but cannot personalise it. The measurement:
-[12](12-hardware-notes.md#hid-crescendo-key-v3-first-contact-0080). The station
-talks to Crescendo **through the HID SDK** (`CrescendoDLL`), not through a
-home-grown ACA implementation — the protocol is not publicly documented and the
-SDK licence forbids reverse-engineering it through the SDK. The SDK was never in
-git (`third_party/hid-crescendo-sdk`, which left the repository with phase 8 —
-D-47), because the documentation repository is public (D-51) and the HID licence
-would not allow redistributing the SDK anyway.
+This phase was a second token family, and **it is not happening (D-47)**:
+BlinkyLite issues YubiKeys. The patches that carried the family out of the
+repository took its driver, its bench tool, its vendor SDK and its profile
+switch with them, and the server now refuses an issuance of any other family
+before a secret is created. What is written up here is what had value without
+it, which is why the numbering stops at 0081 — the reasoning and the dates are
+in [STATUS](STATUS.md).
 
 | Patch | Title | DoD |
 |---|---|---|
 | 0080 | Token abstraction | `IToken` / `IIssuanceToken` in the new `BlinkyLite.Tokens` — not in `BlinkyLite.Issuance`, because `BlinkyLite.Unlock` needs a token and must not be able to see the issuance engine (D-36): identification (family, identifier, firmware), signing in with an admin key from a list of candidates, a new admin key, the PUK, the PIN, the card's identity (CHUID/CCC), the key in 9A, signing, writing and reading a certificate, the PIN/PUK state, unblocking with a PUK, and the proof of a key's origin. **YubiKey behind the interface with no change in behaviour**: the same writes to the card in the same order (state reads may change order), and the transcript tests pass unchanged; the engine, WPF, Unlock and the PowerShell module do not see `PivSession` or `CardAccess` (a test in `RepositoryConventionTests`). **Proof:** issuing a YubiKey from WPF in the lab after the refactor produces the same set of audit events as before it |
-| 0081 | A card identity beyond YubiKey | a migration: a card has a **family** (`YubiKey`, `Crescendo`) and a **text identifier**; a YubiKey serial becomes that family's identifier and nothing changes for existing cards; `card_serial bigint` replaced in every table, every `bl_*` function, the DTOs, the API paths (`/api/cards/{id}`) and the Blinky export (D-19, [10](10-blinky-export.md)); `PinRules` rejects a PIN equal to the identifier for a CUID as well. **Proof:** the migration on a copy of the lab's database keeps every issuance and every envelope, and the database tests pass |
-| 0082 | The Crescendo driver | `src/BlinkyLite.Crescendo` — the only place that sees `CrescendoDLL`: `IIssuanceToken` on the HID SDK. Personalisation in the fixed order from 02: XAUTH from the list of candidates → a new XAUTH (from the server, before the card — D-03) → the PUK → a PIN typed by a human → CHUID/CCC → the 9A key generated on the token → the CSR signed by the token → the certificate written and read back. The PIN reaches the SDK only through `SetPINDialog`, `SetLogSensitiveData(false)`, and nothing from the SDK logs secrets (a log test). CardLab recognises a Crescendo (`inventory`). **On hardware:** a Crescendo Key V3 and a C4000 card — after personalisation, Crescendo Manager shows the PUK initialised, XAUTH not factory, and 9A as `GeneratedOnToken` |
-| 0083 | Issuing a Crescendo through EOBO | **after 0031** (profiles in the database): a profile has an "allow keys without manufacturer attestation" switch, off by default, in the database, changed in the web console's settings by an Admin through a `bl_*` function with an audit entry (D-43); the server accepts an issuance of the `Crescendo` family only from such a profile, with a "generated on card" flag instead of a Yubico attestation, records in the issuance which proof it passed on, and still checks SPKI from the CSR == SPKI in the certificate at `/complete`; a profile without the switch refuses with an error code (a test); the MK in the envelope is the XAUTH key with its algorithm (TDES/AES); WPF and PowerShell issue a Crescendo with no `if` about the family in the shell. **Proof:** a user signs in to Windows in the domain with a Crescendo key issued from WPF, and `certutil -scinfo` shows which driver handled it (the HID minidriver or the built-in PIV one — the result in [12](12-hardware-notes.md)) |
-| 0084 | Crescendo in unblock and verification | `BlinkyLite.Unlock` (both modes, 0056 and 0057) and "Verify key" (0030) work on a Crescendo through the same interface; the client's and Unlock's MSIX packages carry the redistributable SDK files (`SDK API`) with the licences from `LEGAL/`. **Proof:** a blocked PIN on a Crescendo unblocked in both modes; verification finds the issuance by CUID |
-
-**Phase 8 gate:** the phase 2 gate repeated with a Crescendo key — a user signs
-in to Windows with a card issued from WPF through EOBO, and the PUK from the
-database unblocks their PIN.
+| 0081 | A card identity beyond YubiKey | a migration: a card has a **family** and a **text identifier** rather than a bare number; a YubiKey serial becomes that family's identifier and nothing changes for existing cards; `card_serial bigint` replaced in every table, every `bl_*` function, the DTOs, the API paths (`/api/cards/{id}`) and the Blinky export (D-19, [10](10-blinky-export.md)); `PinRules` rejects a PIN equal to the identifier for a CUID as well. **Proof:** the migration on a copy of the lab's database keeps every issuance and every envelope, and the database tests pass |
 
 ## Phase 9 — Token recycle and revocation
 
@@ -160,7 +142,7 @@ with rights on the CA.
 |---|---|---|
 | 0090 | Recycle and the revocation queue: model, API, RBAC | a migration: `recycle_operations` (states `RecycleRequested`, `RevocationQueued`, `ResetAuthorized`, `ResetInProgress`, `ResetCompleted`, `RevocationPending`, `Completed`, `Failed`, `ManualActionRequired`) and `revocation_requests` (`RevocationRequested`, `RevocationPending`, `Revoked`, `RevocationFailed`, `ManualActionRequired`), separate from the token's state; the `bl_recycle_*` and `bl_revocation_*` functions with row locking, audit entries and idempotence (the same request twice = one effect). A Recycle records revocation requests for **every** certificate of the token that has not yet expired, historical ones included, in the same transaction — without that, the reset gets no authorisation. Authorising the reset: a fresh TOTP code checked in the database (a step newer than the last), a one-time nonce, and the serial/CUID from the reader == the card in the request. After the reset the card's issuances become `Recycled` and the envelopes `Retired`, with nothing disappearing; a new issuance of the card is refused until the Recycle reaches `ResetCompleted`. Policies: `CanRecycle` and `CanRequestRevocation` (three roles), `CanRevoke` (Admin, SecurityOfficer). **Proof:** database and API tests — Helpdesk cannot carry out a revocation, a swapped card and a reused nonce are rejected, and the CA being unreachable does not block recording the request |
 | 0091 | Revocation in ADCS from WPF | `ICertAdmin2.RevokeCertificate` in `BlinkyLite.Issuance`, with the CA and the serial number **from the database**, never from the request; before revoking, `GetRevocationReason`/`IsValidCertificate` — a certificate already revoked is a success, not an error; reasons as ADCS defines them (`CRL_REASON_*`); a refusal from the CA (`E_ACCESSDENIED`) is a `RevocationFailed` with the error code and the option to retry, not a `Revoked`. **Proof:** in the lab, an Admin with "Issue and Manage Certificates" revokes a certificate issued by BlinkyLite, `certutil -view` shows it revoked with that reason, and an operator without rights on the CA gets a readable refusal |
-| 0092 | PIV reset in the drivers | `IIssuanceToken.Reset()`: YubiKey — block the PIN and PUK, then `00 FB` (as in CardLab, D-22); Crescendo — the HID SDK's `ResetToken()` after XAUTH from the envelope (the MK never reaches the operator). A token whose driver cannot reset it safely is a controlled refusal before the first write. After a reset, a read confirms the factory state. **On hardware, with the owner's agreement:** a YubiKey, a Key V3 and a C4000 issued by BlinkyLite go through a Recycle and can be issued again |
+| 0092 | PIV reset in the drivers | `IIssuanceToken.Reset()`: a YubiKey — block the PIN and PUK, then `00 FB` (as in CardLab, D-22), with the admin key taken from the envelope so that it never reaches the operator. A token whose driver cannot reset it safely is a controlled refusal before the first write. After a reset, a read confirms the factory state. **On hardware, with the owner's agreement:** a YubiKey issued by BlinkyLite goes through a Recycle and can be issued again |
 | 0093 | The views | web console: the token inventory with its Recycle history, the revocation queue with its states (Helpdesk sees the state and does not carry it out), a "request revocation" button; WPF: "Wipe token" (a confirmation listing the certificates and the consequences, plus a TOTP code) and "Carry out revocations" for Admin/SecurityOfficer, with retries for the failed ones; Helpdesk is let into WPF for the Recycle and nothing else. The texts in four languages |
 | 0094 | Documentation | an operator's guide (Helpdesk: the Recycle; SecurityOfficer/Admin: the queue and the CA), the RBAC and API in 04, the model in 03, the functions in 07, and `recycle_operations` and `revocation_requests` in the Blinky export (D-19, 10) |
 
@@ -183,6 +165,4 @@ the following is not postponed, it does not belong in this tool:
 | Renewals, publishing a CRL | ADCS / Blinky; **revoking** a certificate issued by BlinkyLite has been BlinkyLite's job since D-44 (phase 9) |
 | An editor for **roles** (the AD group mapping) | the server's `appsettings.json`; profiles and the keytab have had a screen since D-28 |
 | A KEK rotation tool, disclosure limits | — (the `kek_version` column exists, and the audit trail exists) |
-| OTP, OCRA, a static password, FIDO on a Crescendo | — the HID SDK can do all of it; BlinkyLite issues only a PIV certificate (D-42) |
-| A home-grown implementation of the Crescendo ACA applet | — through the HID SDK only (D-42) |
-| Thales/SafeNet **IDPrime MD** cards (minidriver, no PIV applet) | — **off, finally (D-45, 16 October 2026)**. The card does not answer `SELECT PIV`, only Thales's minidriver applet ([12](12-hardware-notes.md#thales-idprime-md)), so a third driver would be needed alongside YubiKey and Crescendo. Thales has no open SDK for it — there is the SafeNet Minidriver (a CSP/KSP for Windows) and commercial SafeNet tools. On top of that, the PIN there is unblocked with the admin key in a challenge-response rather than with a PUK, which breaks Unlock and the unblock over the phone. An IDPrime with a **PIV** applet is a different card and would need its own measurement |
+| Thales/SafeNet **IDPrime MD** cards (minidriver, no PIV applet) | — **off, finally (D-45, 16 October 2026)**. The card does not answer `SELECT PIV`, only Thales's minidriver applet ([12](12-hardware-notes.md#thales-idprime-md)), so a second driver would be needed alongside YubiKey. Thales has no open SDK for it — there is the SafeNet Minidriver (a CSP/KSP for Windows) and commercial SafeNet tools. On top of that, the PIN there is unblocked with the admin key in a challenge-response rather than with a PUK, which breaks Unlock and the unblock over the phone. An IDPrime with a **PIV** applet is a different card and would need its own measurement |

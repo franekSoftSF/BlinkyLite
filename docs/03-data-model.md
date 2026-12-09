@@ -11,8 +11,8 @@ column names are `snake_case`. Time is always `timestamptz` in UTC.
 
 | Column | Type | Notes |
 |---|---|---|
-| `serial` | `text` PK | the token's identifier **within its family** (0081, migration 0009): YubiKey — the serial from `GET SERIAL` in decimal, confirmed by attestation `.3.7`; Crescendo — the CUID, 20 upper-case hex characters. Up to 0008 this was a `bigint`; the digits of existing cards did not change |
-| `family` | `text` | `YubiKey` or `Crescendo`; assigned at the first issuance, never changed. `cards_serial_check` makes sure a serial has the shape of its family — the shapes do not overlap, so a serial identifies the card by itself |
+| `serial` | `text` PK | the token's identifier **within its family** (0081, migration 0009): for a YubiKey, the serial from `GET SERIAL` in decimal, confirmed by attestation `.3.7`. Up to 0008 this was a `bigint`; the digits of existing cards did not change |
+| `family` | `text` | `YubiKey`; assigned at the first issuance, never changed. `cards_serial_check` makes sure a serial has the shape of its family — the shapes do not overlap, so a serial identifies the card by itself. A withdrawn second family (D-47, migration 0014) can still appear in rows written before it went: the column is history as well as state, and nothing is issued to it |
 | `firmware` | `text` | e.g. `5.7.1` |
 | `form_factor` | `smallint` | from attestation `.3.9`; bit `0x80` = FIPS |
 | `has_puk` | `boolean` | `false` for Bio Multi-protocol |
@@ -26,7 +26,6 @@ column names are `snake_case`. Time is always `timestamptz` in UTC.
 | `name` | `text` PK | what the operator sees; no leading or trailing spaces |
 | `template_name`, `ca_config` | `text` | the template (its name, not its display name) and the CA as `HOST\CN` |
 | `key_algorithm`, `pin_policy`, `touch_policy` | `text` | only values the station can parse (CHECK) |
-| `allow_unattested_keys` | `boolean` | D-43: a key with no manufacturer attestation (Crescendo); `false` by default, and seeding from a file never turns it on |
 | `enabled` | `boolean` | a disabled profile stays; stations do not receive it |
 | `created_at`, `updated_at`, `updated_by` | | the history of changes is in the audit trail (`before` / `after`) |
 
@@ -97,7 +96,7 @@ second (D-44).
 | `attestation_der` / `attestation_intermediate_der` | `bytea` | the proof that the key is on this token |
 | `csr_der` | `bytea` | |
 | `recycled_at`, `recycle_id` | | *(0090)* state `Recycled`: the token was wiped by this Recycle and the certificate is in the revocation queue |
-| `key_evidence` | `text` | *(0083, migration 0012)* how the issuance proved where the key was created: `YubicoAttestation` (an attestation the server checked) or `GeneratedOnCard` (the Crescendo card's word, unsigned, only from a profile under D-43); `NULL` before attestation |
+| `key_evidence` | `text` | *(migration 0012)* how the issuance proved where the key was created: `YubicoAttestation` — an attestation the server checked, and since migration 0014 the only value `bl_issuance_attested` will accept. The unsigned `GeneratedOnCard` survives in rows written before D-47 and cannot be written again; `NULL` before attestation |
 | `certificate_der` | `bytea` null | |
 | `cert_serial` / `cert_thumbprint` | `text` null | |
 | `cert_not_before` / `cert_not_after` | `timestamptz` null | |

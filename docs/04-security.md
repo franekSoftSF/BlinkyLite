@@ -322,7 +322,7 @@ The browser's endpoints (0030), and who gets them:
 | `PUT /api/admin/profiles/{name}` *(0031)* | `CanConfigure` (Admin) | saves a whole profile with a reason through `bl_profile_save`; values a station could not parse are a `400` |
 | `POST /api/cards/{serial}/recycle` *(0090)* | `CanRecycle` (three roles) | a Recycle with an `id` from the station, a reason and the station's name; the revocation queue for every valid certificate of the token, immediately |
 | `GET /api/recycles?card=`, `GET /api/recycles/{id}` *(0090)* | `CanRecycle` | a `RecycleView` with the state and the list of revocation requests — no secrets |
-| `POST /api/recycles/{id}/authorize` *(0090)* | `CanRecycle` | a fresh TOTP code (a step newer than the one used to sign in, with the same lockout after failures as a sign-in) and the serial from the reader → a one-time nonce for 10 minutes; for Crescendo also the XAUTH from the envelope, for the station, not for the operator |
+| `POST /api/recycles/{id}/authorize` *(0090)* | `CanRecycle` | a fresh TOTP code (a step newer than the one used to sign in, with the same lockout after failures as a sign-in) and the serial from the reader → a one-time nonce for 10 minutes; where a token's family needs an admin key to be wiped, the envelope goes with it — to the station, never to the operator |
 | `POST /api/recycles/{id}/started`, `/result` *(0090)* | `CanRecycle` | nonce + serial; the result consumes the nonce |
 | `POST /api/issuances/{id}/revocation` *(0090)* | `CanRecycle` | a request to revoke one certificate, with a CRL reason; sending it twice is the same request |
 | `GET /api/revocations?state=&card=` *(0090)* | `CanRecycle` | the queue; Helpdesk sees the state and does not carry it out |

@@ -51,8 +51,8 @@ themselves, `BL004`), and the CA at the end.
    tick "I understand…", **Wipe token**.
 5. The result:
    - *The token has been wiped…* — done; the token can be issued again.
-   - *The token was not wiped and nothing on it was changed* — no card, say, or
-     a wrong XAUTH key; the revocation requests stay in the queue.
+   - *The token was not wiped and nothing on it was changed* — no card in the
+     reader, say; the revocation requests stay in the queue.
    - *The wipe was interrupted* — the card was removed mid-operation, or it
      does not read back as factory. Put it back and click **Wipe token** again:
      BlinkyLite resumes the same Recycle (it does not start a second one) and
