@@ -32,7 +32,7 @@ second factor is what is mandatory, and the operator picks a key or a code at
 their first sign-in — with the caveat that only a code gets them onto a station
 (D-50).
 
-756 unit tests and 198 against PostgreSQL 16. Open before 1.0: re-issuing a
+778 unit tests and 198 against PostgreSQL 16. Open before 1.0: re-issuing a
 known card (R-11), recovery (0022), the configuration in the web console
 (0031), the installers. Signing in with a Windows account (0025) works:
 operators have been signing in from a station with a Kerberos ticket for some
@@ -447,6 +447,7 @@ the PowerShell module that an issuance has gone through.
 | 0099 | 5 | Upgrading without losing the database (`deploy/upgrade.sh`) | `done` |
 | 0100 | 5 | A registry that does not answer is not a registry that said no | `done` |
 | 0101 | 5 | The unblock tool on a server that has only station zips | `done` |
+| 0102 | 5 | An installer a release can actually build: MSI | `done-unverified` |
 | 0053 | 5 | End-to-end test | `open` |
 | 0054 | 5 | Export to Blinky | `open` |
 | 0060 | 6 | Expiry notice through a Teams bot (after 1.0) | `open` |

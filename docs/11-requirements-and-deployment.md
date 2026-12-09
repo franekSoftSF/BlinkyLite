@@ -312,17 +312,22 @@ key, valid until 19 September 2028.
 
 ### The station's own package
 
-Either the MSIX from the console's **Tools** page, or
-`blinkylite-station-win-x64.zip` / `-win-arm64.zip` from a release — the same
-programs, self-contained, with no installer and no signature needed. The
-release's zip also carries the unblock application and the command-line tool.
+Three shapes of the same programs, all from the console's **Tools** page:
+`blinkylite-station-win-*.msi`, which installs and takes the server address in
+the same command; `blinkylite-station-win-*.zip`, self-contained, unzip and
+run; and an MSIX where a site builds and signs its own. The MSI and the zip
+need no signature — Windows names an unknown publisher and installs the MSI
+anyway (D-54) — while an unsigned MSIX will not install at all. All three carry
+the client, the unblock application and the command-line tool.
 
 ### A user's station: unblocking a PIN (0056, 0057)
 
 Unblocking a PIN needs only Windows with a reader — no domain, no EA
 certificate, no account in BlinkyLite. The `BlinkyLite.Unlock` application,
-from the MSIX on the sign-in page, does it in two ways: with a PUK typed in by
-hand, or over the phone, with an approval in the console.
+offered on the sign-in page itself, does it in two ways: with a PUK typed in by
+hand, or over the phone, with an approval in the console. Its installer is
+per-user and asks for no administrator rights, because somebody whose PIN is
+blocked rarely has them.
 
 ### The server's address from Group Policy
 

@@ -579,9 +579,31 @@ cd /opt/blinkylite
 sudo ./fetch-downloads.sh
 ```
 
-It downloads the station zips from the **latest** release, checks them against
-that release's own `SHA256SUMS.txt` and writes `downloads/index.json`. Those
-zips need no installer, no .NET and no signature.
+It downloads the station packages from the **latest** release, checks them
+against that release's own `SHA256SUMS.txt` and writes `downloads/index.json`.
+
+There are two shapes of the same thing, and the console offers both:
+
+| | What it does | When to pick it |
+|---|---|---|
+| `blinkylite-station-win-*.msi` | Installs into Program Files, puts BlinkyLite in the Start menu and in **Installed apps**, and takes the server address in the same command | A station you will keep, and anything a fleet tool deploys |
+| `blinkylite-station-win-*.zip` | Unzip and run. Nothing is installed | A machine where nothing may be installed, or a quick look |
+
+The installer is not signed, so Windows names an unknown publisher and installs
+it anyway. It is the server address a station otherwise has to be told by hand
+that makes it worth preferring:
+
+```powershell
+msiexec /i .\blinkylite-station-win-x64.msi SERVER='https://blinkylite.corp.example'
+```
+
+There is a third package, `blinkylite-unlock-win-*.msi`: the unblocking
+application on its own, installed **per user**. Somebody with a blocked PIN
+usually has no administrator rights, and that installer does not ask for any.
+The console offers it on the login page, where that person will be.
+
+Releases before 0.1.193 have no MSI at all; the script says so and takes the
+zips.
 
 If the latest release is newer than this server, the script says so — a station
 newer than its server is the normal direction and usually harmless, but it is
