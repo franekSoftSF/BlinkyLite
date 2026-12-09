@@ -668,14 +668,43 @@ cannot decrypt a single PUK.
 
 ```bash
 cd /opt/blinkylite
-# edit .env: BLINKYLITE_VERSION=0.1.170
+sudo ./upgrade.sh                    # to the latest release
+sudo ./upgrade.sh --version 0.1.191  # or a named one
+sudo ./upgrade.sh --check            # says what it would do, changes nothing
+```
+
+It does the three things that are easy to skip at the wrong moment:
+
+- **A dump first**, into `backups/`, before anything is pulled. Migrations are
+  one way: once one has run, the old server refuses to start against the new
+  schema, and "put the old version back" stops being true.
+- **Both images are checked to exist** before `.env` is touched, so a typo in a
+  version number fails with the stack still running the old one.
+- **It asks the console whether it works**, and insists the answer carries the
+  version you asked for. A stack that starts is not the same thing as a stack
+  that works — that is how a 502 behind a healthy server gets reported as a
+  successful upgrade.
+
+If it ends badly it prints the way back that is actually true for the state you
+are in: the old `.env` when no migration ran, and the dump it just took when
+one did. Nothing is rolled back behind your back.
+
+The same thing by hand, which is what the script runs:
+
+```bash
+# edit .env: BLINKYLITE_VERSION=0.1.191
 docker compose pull
 docker compose up -d
 ```
 
 The `migrate` container runs first and prints *"database is up to date"* when
 there is nothing new. Pin the version in `.env` rather than running `latest` on
-a server somebody depends on: `latest` changes under you at the next release.
+a server somebody depends on: `latest` changes under you at the next release —
+and `upgrade.sh` writes the number it resolved, never the word.
+
+The station packages on the Tools page are a separate thing and do not follow
+the server: `sudo ./fetch-downloads.sh --match-server` after the upgrade.
+`upgrade.sh` says so when it notices they are a different version.
 
 Replacing the TLS certificate is the same two steps as the first time — import
 the new PFX (`sudo ./setup.sh`, answer *yes* to replacing the pair) and

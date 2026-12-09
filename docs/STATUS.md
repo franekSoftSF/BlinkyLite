@@ -444,6 +444,7 @@ the PowerShell module that an issuance has gone through.
 | 0096 | 5 | Certificate from three PEM files, and a chain checked before the stack starts | `done-unverified` |
 | 0097 | 5 | The AD script: your naming standard, one step at a time, several CAs, the keytab | `done-unverified` |
 | 0098 | 5 | A security key on a station: CTAP2 over HID and PC/SC, no browser | `open` |
+| 0099 | 5 | Upgrading without losing the database (`deploy/upgrade.sh`) | `done-unverified` |
 | 0053 | 5 | End-to-end test | `open` |
 | 0054 | 5 | Export to Blinky | `open` |
 | 0060 | 6 | Expiry notice through a Teams bot (after 1.0) | `open` |

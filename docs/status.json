@@ -1148,6 +1148,15 @@
       "owner": "cloud-ai",
       "proof": "",
       "gap": "Nic nie napisane. Mechanizm istnieje i byl mierzony na sprzecie w produkcie siostrzanym (Blinky-Windows-Credential-Provider, blinky/agent/Blinky.Agent/WebAuthn, ten sam autor, Apache-2.0) - do przeniesienia jest klient CTAP2 (HID i PC/SC), koperta wyzwania z origin po stronie serwera, obsluga w oknie WPF i teksty w czterech jezykach."
+    },
+    {
+      "id": "0099",
+      "phase": 5,
+      "title": "Upgrading without losing the database",
+      "state": "done-unverified",
+      "owner": "cloud-ai",
+      "proof": "deploy/upgrade.sh sprawdzony na prawdziwym stacku w Dockerze. 0.1.189 -> 0.1.190: zrzut bazy przed pobraniem obrazow, odczyt stanu migracji, /health odpowiada nowa wersja. Nieistniejaca wersja zatrzymuje skrypt z .env bajt w bajt tym samym. .env bez COMPOSE_FILE zatrzymuje z linia do dopisania, bo goly 'docker compose' zaczalby BUDOWAC obrazy, ktorych paczka nie ma w zrodlach. Celowe zejscie na 0.1.187 (serwer wstaje, baza przyjeta, nginx oddaje 502) jest zgloszone jako nieudana aktualizacja, a wypisana instrukcja powrotu zadzialala doslownie. Obie galezie wykrywania migracji na prawdziwym przebiegu: 'database is up to date' przy 0.1.189 -> 0.1.190 i 'applied 17 migration(s)' na bazie bez schematu, gdzie ostrzezenie o powrocie zmienia sie na 'trzeba odtworzyc zrzut'.",
+      "gap": "Nie dotknelo serwera w labie. Nie sprawdzone: zachowanie na hoscie bez curla (galaz istnieje i mowi, czego nie sprawdzila) oraz awaria pg_dump w trakcie. Skrypt nie wchodzi do zadnego wydanego jeszcze pakietu - 0.1.190 wyszlo bez niego, wiec dziala az od nastepnego wydania."
     }
   ],
   "notVerified": [
