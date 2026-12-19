@@ -411,6 +411,73 @@ The rules that follow from it:
   in software (`CurrentUser\My`, exportable), the client shows a warning — the
   recommendation is an EA certificate on the operator's own card.
 
+## Keeping the images patched
+
+The server image is built on `mcr.microsoft.com/dotnet/aspnet:10.0` and the web
+console on `nginx:1.30-alpine`. Both are floating tags, so **what is inside a
+published image depends on the day it was built**, not on anything you can read
+in this repository. A build takes whatever those tags point at that day, and
+`pull: true` in the release workflow makes it fetch them rather than trust
+anything it has lying around.
+
+That has one consequence worth saying out loud: **images are rebuilt only when a
+version tag is pushed.** Nothing rebuilds them on a schedule. A release that
+stands for three months carries three-month-old operating system packages, even
+though the code did not change. When a CVE lands in .NET, in nginx or in the
+base distribution, a new release is the way the fix reaches anybody — there is
+no other.
+
+So when an advisory turns up, the question is not what the Dockerfile says. It
+is what the image in the registry actually contains:
+
+```
+docker image inspect ghcr.io/<owner>/blinkylite-server:<version> \
+    --format '{{range .Config.Env}}{{println .}}{{end}}' | grep VERSION
+docker image inspect ghcr.io/<owner>/blinkylite-web:<version> \
+    --format '{{range .Config.Env}}{{println .}}{{end}}' | grep VERSION
+```
+
+The server reports `DOTNET_VERSION` and `ASPNET_VERSION`, the web console
+`NGINX_VERSION`.
+
+Two things that look like a gap and are not:
+
+- **Node does not run anywhere.** It builds the web console, and the finished
+  image does not contain it — nginx serves static files. A Node advisory is
+  about the machine that builds, not about what runs at a customer.
+- **The station packages carry their own runtime.** They are published
+  self-contained, so a .NET fix reaches them only by rebuilding them, exactly
+  like the images. The version is in the package:
+  `unzip -p blinkylite-station-win-x64.zip BlinkyLite.Client.deps.json` and look
+  for `runtimepack`.
+
+The December 2026 round is the worked example, and it ends with a sting. .NET
+10.0.16 (8 December, 22 CVEs affecting .NET 10, among them an ASP.NET Core
+elevation of privilege and a remote code execution in the runtime), nginx 1.30.9
+(9 December, six CVEs) and Node 24.24.0 (9 December, 16 CVEs). Release 0.1.195
+was built late on 9 December and so already carried .NET 10.0.16 and nginx
+1.30.9 — by the calendar, not by design.
+
+And it was still shipping a vulnerable library. `Microsoft.Bcl.Cryptography`
+10.0.2 travels in under `Microsoft.AspNetCore.Authentication.JwtBearer`, through
+`Microsoft.IdentityModel.Tokens`, which asks for `>= 10.0.2`; NuGet then takes
+the lowest version that satisfies that, and the DLL is copied into the
+application's own output, where it is used instead of anything the framework
+offers. The image reported `DOTNET_VERSION=10.0.16` and was telling the truth
+about the runtime while one assembly beside it was eight months behind, with
+CVE-2026-128145 (High, 7.5: crafted JSON or CBOR burns CPU, no authentication
+needed — and this server answers unauthenticated requests on `/api/auth/login`
+and the three unlock endpoints).
+
+**So the version in the image is the floor, not the answer.** What caught this
+was not reading it but `NuGetAudit`: every restore checks the whole dependency
+graph against the advisory database, `TreatWarningsAsErrors` makes NU1903 fail
+the build, and that gate sits in CI in front of every image. The remedy for a
+transitive package is a version pinned centrally
+(`CentralPackageTransitivePinningEnabled` is on in `Directory.Packages.props`) —
+raising the parent does nothing, because the floor is set by the package in the
+middle.
+
 ## Threats and answers
 
 | Threat | Answer |
@@ -421,6 +488,7 @@ The rules that follow from it:
 | Somebody with the application's connection string erases the audit trail | the application role has no `DELETE`/`UPDATE`/`TRUNCATE` — the database refuses |
 | The database leaks | AES-GCM envelopes, and the KEK is not in the database |
 | The logs leak | the PIN/PUK/MK are never in a log — APDU redaction, no DTO fields, tests |
+| A CVE lands in .NET, nginx or the base distribution | the images carry floating base tags and are rebuilt on every release, with `pull: true`; nothing rebuilds them between releases, so the answer to an advisory is a new release — check the registry, not the Dockerfile (above) |
 | A failure half-way through an issuance | D-03: the secret is in the database before the card; envelopes cannot be deleted |
 | The Yubico minidriver takes the card over | the MK in PRINTED plus the ADMIN DATA flag (D-06); the takeover has only been measured on cards with a factory MK ([12](12-hardware-notes.md#the-management-key-behind-the-pin-and-the-minidriver)) |
 | Somebody who knows the PIN adds a second certificate to the card | the copy of the MK behind the PIN can be switched off in the profile (D-48, 0024); a write to the card then needs the management key, which is in an envelope on the server and comes out only to an Admin, with a reason in the audit trail |
