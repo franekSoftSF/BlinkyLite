@@ -448,7 +448,8 @@ the PowerShell module that an issuance has gone through.
 | 0100 | 5 | A registry that does not answer is not a registry that said no | `done` |
 | 0101 | 5 | The unblock tool on a server that has only station zips | `done` |
 | 0102 | 5 | An installer a release can actually build: MSI | `done-unverified` |
-| 0103 | 5 | December 2026 security round: a transitive package with a high-severity flaw | `done-unverified` |
+| 0103 | 5 | December 2026 security round: a transitive package with a high-severity flaw | `done` |
+| 0104 | 5 | One upgrade: the stack and the station packages, with a choice of package kind | `done-unverified` |
 | 0053 | 5 | End-to-end test | `open` |
 | 0054 | 5 | Export to Blinky | `open` |
 | 0060 | 6 | Expiry notice through a Teams bot (after 1.0) | `open` |

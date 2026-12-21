@@ -582,7 +582,17 @@ sudo ./fetch-downloads.sh
 It downloads the station packages from the **latest** release, checks them
 against that release's own `SHA256SUMS.txt` and writes `downloads/index.json`.
 
-There are two shapes of the same thing, and the console offers both:
+There are two shapes of the same thing, and the console offers both by default,
+so whoever is standing at the station picks. Narrow that with `--kind` when the
+choice belongs to the site rather than to the station — an estate that deploys
+the MSI through a fleet tool does not want a zip on the page inviting a second
+copy somewhere else:
+
+```bash
+sudo ./fetch-downloads.sh --kind msi   # installers only
+sudo ./fetch-downloads.sh --kind zip   # zips only
+```
+
 
 | | What it does | When to pick it |
 |---|---|---|
@@ -715,7 +725,27 @@ Check the checksum before you unpack, not after: a truncated download that
 still unpacks is the one that costs an afternoon. From the next release on,
 `upgrade.sh` is already there and this step is gone.
 
-It does the three things that are easy to skip at the wrong moment:
+It does **both halves of an upgrade**: the stack, and then the station packages
+for the same version. A console running one version while its Tools page offers
+the previous one is a half-done upgrade that looks finished, and that is how a
+station ends up a release behind its server for months. `--kind` is passed
+through; `--no-downloads` leaves `downloads/` alone.
+
+The packages are fetched with that release's **own** `fetch-downloads.sh`, taken
+out of the deploy bundle and checked against the release's `SHA256SUMS.txt`
+before anything from it runs. That matters more than it sounds: the scripts in
+`/opt/blinkylite` are as old as the install, and nothing refreshed them. A
+server set up at 0.1.188 still had 0.1.188's fetcher, which has never heard of
+the MSI installers that arrived in 0.1.193 — so it kept bringing zips, and the
+Tools page kept offering only zips, with nothing on the screen to explain why.
+The fresh fetcher is left in place afterwards, with the old one kept as
+`fetch-downloads.sh.before-<version>`.
+
+Where `downloads/` holds MSIX packages it leaves them alone and says so. Those
+are built where the signing key is; replacing them with unsigned packages would
+not be an upgrade.
+
+It also does the three things that are easy to skip at the wrong moment:
 
 - **A dump first**, into `backups/`, before anything is pulled. Migrations are
   one way: once one has run, the old server refuses to start against the new
